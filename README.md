@@ -1,6 +1,6 @@
 # danusha multiminer v1
 
-Модульный мультиалгоритмный GPU-майнер для NVIDIA (CUDA 12.8: `sm_86` Ampere / `sm_89` Ada Lovelace / `sm_120` Blackwell).
+Модульный мультиалгоритмный GPU-майнер для NVIDIA (**Windows x64 + Linux x64**, CUDA 12.8 `-cudart static`: `sm_86` Ampere / `sm_89` Ada Lovelace / `sm_120` Blackwell, Linux `GLIBC <= 2.34`).
 
 - **Бинарные релизы**: [Releases (`v1.0.0`)](https://github.com/danusha2345/danusha-multiminer/releases)
 - **Исходный код**: закрытый (в данном репозитории размещены только документация, бенчмарки и готовые релизные сборки).
@@ -13,77 +13,55 @@
 
 | Алгоритм (`-a`) | Монета | Профиль памяти | Воркер (`bin/`) | Примечание |
 |---|---|---|---|---|
-| `quantus` | **Quantus (QTC)** | `CoreOnly` | `algo-quantus.exe` | 512-битный nonce, чистая Goldilocks/Poseidon2 CUDA-реализация |
-| `cfx` / `cfx_octopus` | **Conflux (CFX)** | `MemoryHard` (`64-bit` nonce) | `algo-cfx.exe` | Octopus v3.2.0 (`64-bit`), 2-стадийный `MultiEval` + `Chase` конвейер |
-| `neb` / `neb_v2` | **NEB / NebHash v2** | `CoreOnly` | `algo-neb.exe` | INT8 Tensor Cores (`mma.sync.aligned.m16n8k16`), поддержка pre/post-30420 |
-| `noid` / `noid_poseidon2b` | **Parano1d (NOID)** | `CoreOnly` | `algo-noid.exe` | Zero-SMEM 8-lane bit-sliced `GF(2^128)` tower-basis, 128 nonces/warp |
-| `keryx` / `keryx_pom` | **Keryx (KRX)** | `VramResidentModel` | `algo-keryx.exe` | Proof-of-Model (OPoI) + VRAM tiering |
+| `quantus` | **Quantus (QTC)** | `CoreOnly` | `algo-quantus` | 512-битный nonce, чистая Goldilocks/Poseidon2 CUDA-реализация |
+| `cfx` / `cfx_octopus` | **Conflux (CFX)** | `MemoryHard` (`64-bit` nonce) | `algo-cfx` | Octopus v3.2.0 (`64-bit`), 2-стадийный `MultiEval` + `Chase` конвейер |
+| `neb` / `neb_v2` | **NEB / NebHash v2** | `CoreOnly` | `algo-neb` | INT8 Tensor Cores (`mma.sync.aligned.m16n8k16`), поддержка pre/post-30420 |
+| `noid` / `noid_poseidon2b` | **Parano1d (NOID)** | `CoreOnly` | `algo-noid` | Zero-SMEM 8-lane bit-sliced `GF(2^128)` tower-basis, 128 nonces/warp |
+| `keryx` / `keryx_pom` | **Keryx (KRX)** | `VramResidentModel` | `algo-keryx` | Proof-of-Model (OPoI) + VRAM tiering |
 
 *(Оркестратор `--list-algos` также поддерживает дуал-режим и внешние воркеры `pearl_v3`/`pearl_v4`/`tari_c29`/`ergo_autolykos2` при их наличии в `bin/`.)*
 
 ---
 
-## Проверенные бенчмарки (`NVIDIA GeForce RTX 3090`, GPU 0, CUDA 12.8)
+## Проверенные мульти-GPU бенчмарки (Windows RTX 3090 + Linux Vast.ai CUDA 12.8)
 
-Все замеры выполнены на полностью свободной RTX 3090 (`0%` фоновой нагрузки), реальное потребление по **NVML**, 5/5 `--gpu-selftest` пройдены (`rc=0`). Подробная таблица с конкурентами — в [BENCHMARKS.md](./BENCHMARKS.md).
+На каждой из 4 карт пройдены **5/5 `--gpu-selftest` (`rc=0`)**, потребление замерено по **NVML** (`Net MH/W = (Hashrate / W) × 0.99`). Подробности и сравнение с конкурентами — в [BENCHMARKS.md](./BENCHMARKS.md).
 
-| Алгоритм | Режим | Скорость | NVML Мощность | Net Eff. (после 1% fee) | Сравнение с конкурентами (RTX 3090) |
-|---|---|---:|---:|---:|---|
-| **Quantus** (`quantus`) | **Eco** (`--cclk 1500 --mclk 405`) | **350.21 MH/s** | **181.80 W** | **`1.9070` MH/W** | **Быстрее/экономичнее конкурентов по Eff/W**: превосходит `BzMiner v100.97` (`1.8990` Net @ `272.9 W`) на **-91.1 W** и `WildRig 1.0.13` (`1.7731` Gross @ `318.8 W`) |
-| **Quantus** (`quantus`) | **Stock** *(охлаждённый `42→79°C` / тёплый `80.2°C`)* | **405.28 MH/s** / *366.51 MH/s* | 348.55 W / *295.04 W* | `1.1511` / `1.2298` MH/W | `WildRig 1.0.13`: `565.18 MH/s @ 318.76 W`, `BzMiner`: `528.83 MH/s @ 272.90 W` |
-| **Conflux** (`cfx`) | **Stock** | **79.52 MH/s** | **348.12 W** | **`0.2261` MH/W** | **79.8%** от `WildRig 1.0.13` (`99.67 MH/s @ 354.38 W`) |
-| **NEB v2** (`neb`, `KEP1`) | **Stock** | **30.62 MH/s** | **346.20 W** | **`0.0876` MH/W** | На уровне `FreeForGem 1.8.14` (`31.23 MH/s @ 333.88 W`); `BzMiner`: `145.64 MH/s @ 259.52 W` |
-| **NEB v2** (`neb`) | **Eco** (`--cclk 1500 --mclk 405`) | **7.62 MH/s** | **108.09 W** | **`0.0697` MH/W** | Снижение потребления на `-238 W` |
-| **NOID** (`noid`) | **Stock** | **12.19 MH/s** | **314.78 W** | **`0.0384` MH/W** | `WildRig 1.0.13`: `75.37 MH/s @ 304.20 W` |
-| **NOID** (`noid`) | **Eco** (`--cclk 1500 --mclk 405`) | **9.97 MH/s** | **110.41 W** | **`0.0894` MH/W** | На **-193.8 W** экономичнее `WildRig` Stock (`0.0894` Net MH/W) |
-| **Keryx** (`keryx`) | **Stock** | **14.28 H/s** | **179.24 W** | `SM 1980 MHz` | Верифицирован end-to-end на CUDA (`--gpu-selftest PASS`) |
+| Карта (ОС / Архитектура) | Quantus (`quantus`) | Conflux (`cfx`) | NEB v2 (`KEP1`) | NOID (`poseidon2b`) | Keryx (`keryx_pom`) |
+|---|---|---|---|---|---|
+| **RTX 5090** *(Linux `sm_120`, Stock)* | **1137.96 MH/s** @ 499.98 W (`2.2532` Net MH/W) | **238.43 MH/s** @ 500.00 W (`0.4721` Net MH/W) | **95.95 MH/s** @ 499.99 W (`0.1900` Net MH/W) | **39.14 MH/s** @ 441.48 W (`0.0878` Net MH/W) | **21.24 H/s** @ 141.23 W |
+| **RTX 4090** *(Linux `sm_89`, Stock)* | **821.39 MH/s** @ 300.02 W (`2.7104` Net MH/W) | **161.38 MH/s** @ 300.56 W (`0.5316` Net MH/W) | **61.11 MH/s** @ 300.06 W (`0.2016` Net MH/W) | **25.00 MH/s** @ 252.76 W (`0.0979` Net MH/W) | **19.50 H/s** @ 100.80 W |
+| **RTX 4070 Ti SUPER** *(Linux `sm_89`, Stock)* | **498.17 MH/s** @ 220.29 W (`2.2388` Net MH/W) | **96.30 MH/s** @ 220.20 W (`0.4330` Net MH/W) | **40.16 MH/s** @ 220.11 W (`0.1806` Net MH/W) | **13.62 MH/s** @ 166.21 W (`0.0811` Net MH/W) | **20.90 H/s** @ 86.80 W |
+| **RTX 3090** *(Win `sm_86`, Stock)* | **405.28 MH/s** @ 348.55 W *(охлажд.)* / *366.51 MH/s @ 295.04 W* | **79.52 MH/s** @ 348.12 W (`0.2261` Net MH/W) | **30.62 MH/s** @ 346.20 W (`0.0876` Net MH/W) | **12.19 MH/s** @ 314.78 W (`0.0384` Net MH/W) | **14.28 H/s** @ 179.24 W |
+| **RTX 3090** *(Win `sm_86`, Eco `--cclk 1500 --mclk 405`)* | **350.21 MH/s** @ 181.80 W (**`1.9070` Net MH/W**) | — | **7.62 MH/s** @ 108.09 W (`0.0697` Net MH/W) | **9.97 MH/s** @ 110.41 W (`0.0894` Net MH/W) | — |
 
 ---
 
-## Быстрый старт (Windows x64)
+## Быстрый старт
 
-1. Скачайте `danusha_multiminer-v1.0.0-win-x64.zip` со страницы [Releases](https://github.com/danusha2345/danusha-multiminer/releases) и распакуйте архив (должны быть `danusha-multiminer.exe` и папка `bin\` с `algo-*.exe` и `algo_*_cuda.dll`).
-2. Проверьте карты и самодиагностику ядер:
-   ```cmd
-   danusha-multiminer.exe --list-devices
-   danusha-multiminer.exe --list-algos
-   danusha-multiminer.exe --gpu-selftest quantus
-   danusha-multiminer.exe --bench quantus --gpu-bench --duration 15
-   ```
-3. Запустите майнинг через готовые `.bat` шаблоны из архива или напрямую из командной строки:
-   ```cmd
-   danusha-multiminer.exe -a quantus -o <POOL_URL> -u <WALLET> -w rig01 --preset eco
-   ```
+### Windows x64 (`danusha_multiminer-v1.0.0-win-x64.zip`)
+```cmd
+danusha-multiminer.exe --list-devices
+danusha-multiminer.exe --gpu-selftest quantus
+danusha-multiminer.exe --bench quantus --gpu-bench --duration 15
+danusha-multiminer.exe -a quantus -o <POOL_URL> -u <WALLET> -w rig01 --preset eco
+```
+
+### Linux x64 (`danusha_multiminer-v1.0.0-linux-x64.tar.gz`, `GLIBC <= 2.34`)
+```bash
+tar -xzf danusha_multiminer-v1.0.0-linux-x64.tar.gz
+cd danusha-multiminer-linux-x64
+./danusha-multiminer --list-devices
+./danusha-multiminer --gpu-selftest quantus
+./danusha-multiminer --bench quantus --gpu-bench --duration 15
+./danusha-multiminer -a quantus -o <POOL_URL> -u <WALLET> -w rig01 --preset eco
+```
 
 ---
 
 ## Основные флаги CLI (`danusha-multiminer 0.2.0`)
 
-### Алгоритмы, бенчмарк и профит-свитчер
-- `-a, --algo <NAME>` — алгоритм или пара (`quantus`, `neb`, `noid`, `cfx`, `keryx`, `pearl_v3`, `pearl_v4`, `tari`, `ergo`, `neb+cfx`)
-- `--dual <COMPANION>` / `--dual-intensity <PCT>` — память-интенсивный второй алгоритм (`cfx`, `tari`, `ergo`) и доля GPU `[10..90]` (по умолчанию `70`)
-- `--bench <ALGO> --gpu-bench --duration <SECS>` — оффлайн-бенчмарк CUDA-ядра через `bin/algo-<name>`
-- `--gpu-selftest <ALGO>` — битовая самопроверка GPU-против-CPU
-- `--list-algos` / `--list-devices` — список алгоритмов и GPU
-- `--profit-switch`, `--profit-min-gain <PCT>` (`5.0`), `--profit-min-dwell <S>` (`600`), `--elec-cost <USD/KWH>` (`0.10`) — авто-переключение по чистой доходности
-- `--eff-tune` / `--eff-tune-max-drop <PCT>` (`3.0`) — 4-этапный параллельный автотюн эффективности (`Hash/W`)
-
-### Управление железом, андервольт и суб-пороговые рельсы
-- `--preset <MODE>` — пресет разгона/энергосбережения: `quiet | eco | balanced | max | safe-12v`
-- `--cclk <MHZ>` / `--mclk <MHZ>` — фиксация частоты ядра / памяти (единое значение или CSV по GPU)
-- `--coff <MHZ>` / `--moff <MHZ>` — смещение V/F кривой ядра / памяти
-- `--pl <WATTS>` — лимит мощности в ваттах
-- `--vcore-target <MV>` — целевое суб-пороговое напряжение ядра NVAPI VF+ClockBoostLock
-- `--xbar-ratio <RATIO>` — коэффициент XBAR/Fabric `[0.45..1.00]` (RMControl Linux/Win)
-- `--fabric-min-mv <MV>` — нижний порог рельса MSVDD в мВ `[575..1000]`
-- `--power-save <0..3>` — уровень энергосбережения ядра
-- `--fan-eco` / `--fan` — PI-автоуправление вентиляторами или фикс `%`
-- `--yield-gpu` / `--max-temp <C>` — автопауза при сторонней AI/3D-нагрузке или перегреве
-- `--reset-gpus` / `--dry-run` — сброс частот/лимитов или проверка плана без применения к GPU
-
-### Сеть и API
-- `-o, --pool <URL>` — адрес stratum-пула (можно указывать несколько для failover)
-- `--pool-auto-ping` — автосортировка пулов по минимальному пингу + NET-DIAG
-- `--proxy <URL>` — `socks5://[user:pass@]host:port`
-- `-u, --wallet <ADDR>`, `-w, --worker <NAME>` — кошелёк и имя воркера
-- `--api-port <PORT>`, `--api-control` — HTTP JSON API и Web Dashboard (опционально с живым управлением OC/паузой/алгоритмом)
+- **Алгоритмы и бенчмарк**: `-a, --algo`, `--dual`, `--dual-intensity`, `--bench`, `--gpu-bench`, `--duration`, `--gpu-selftest`, `--list-algos`
+- **Профит-свитчер и автотюн**: `--profit-switch`, `--profit-min-gain <PCT>`, `--profit-min-dwell <S>`, `--elec-cost <USD/KWH>`, `--eff-tune`, `--eff-tune-max-drop <PCT>`
+- **Разгон, андервольт и суб-пороговые рельсы**: `--preset <quiet|eco|balanced|max|safe-12v>`, `--cclk`, `--mclk`, `--coff`, `--moff`, `--pl`, `--vcore-target`, `--xbar-ratio`, `--fabric-min-mv`, `--power-save <0..3>`, `--fan-eco`, `--fan`, `--yield-gpu`, `--max-temp`, `--reset-gpus`, `--dry-run`
+- **Сеть и API**: `-o, --pool`, `--pool-auto-ping`, `--proxy`, `-u, --wallet`, `-w, --worker`, `--api-port`, `--api-control`, `--list-devices`
