@@ -7,7 +7,7 @@
 
 ---
 
-## 1. Multi-GPU Linux Verified Benchmarks (Vast.ai Docker, Stock Board Clocks)
+## 1. Multi-GPU Linux Verified Benchmarks (Vast.ai Docker, Stock Board Clocks, `v1.0.0`)
 
 | GPU | Arch / Driver | Algo | Hashrate | NVML Power | Gross MH/W | **Net MH/W (1% fee)** | SM / MEM / Temp |
 |---|---|---|---:|---:|---:|---:|---|
@@ -29,18 +29,18 @@
 
 ---
 
-## 2. Clean Verified Windows `RTX 3090` GPU 0 (Stock + Eco `-lmc 405 -lgc 1500`)
+## 2. Clean Verified Windows `RTX 3090` GPU 0 (`v1.1.0` Stock + Eco `-lmc 405 -lgc 1500`)
 
 | Algo | Mode & Clocks | Verified Rate | NVML Power | Gross MH/W | **Net MH/W (1% fee)** | Temp | Notes |
 |---|---|---:|---:|---:|---:|---:|---|
-| **Quantus** (`quantus`) | **Stock** *(cooled `42→79°C` / warm)* | **405.28 MH/s** / `366.51 MH/s` | 348.55 W / `295.04 W` | `1.1628` / `1.2422` | `1.1511` / `1.2298` | `79–80.2°C` | Sustained thermal boost vs warm SM `1526 MHz` |
-| **Quantus** (`quantus`) | **Eco** (`-lmc 405 -lgc 1500`) | **350.21 MH/s** | **181.80 W** | **`1.9263`** | **`1.9070`** | `54.0°C` | Beats BzMiner (`1.8990` Net) & WildRig (`1.7731` Gross) |
-| **Conflux** (`cfx_octopus`) | **Stock** (`1800 / 9501 MHz`) | **79.52 MH/s** | **348.12 W** | **`0.2284`** | **`0.2261`** | `64.2°C` | 2-stage pipelined `MultiEval` + `Chase` (`79.8%` of WildRig) |
-| **NEB v2** (`neb_v2`, mainnet `KEP1`) | **Stock** (`1603 / 9501 MHz`) | **30.62 MH/s** | **346.20 W** | **`0.0885`** | **`0.0876`** | `64.5°C` | INT8 Tensor Core `m16n8k16` (`FreeForGem` parity) |
-| **NEB v2** (`neb_v2`, mainnet `KEP1`) | **Eco** (`-lmc 405 -lgc 1500`) | **7.62 MH/s** | **108.09 W** | **`0.0705`** | **`0.0697`** | `50.7°C` | `-238.1 W` lower power vs Stock |
-| **NOID** (`noid_poseidon2b`) | **Stock** (`1946 / 9501 MHz`) | **12.19 MH/s** | **314.78 W** | **`0.0387`** | **`0.0384`** | `68.3°C` | Zero-SMEM 8-lane bit-slice, 128 nonces/warp (`+39.5%` vs M4) |
-| **NOID** (`noid_poseidon2b`) | **Eco** (`-lmc 405 -lgc 1500`) | **9.97 MH/s** | **110.41 W** | **`0.0903`** | **`0.0894`** | `49.9°C` | `+41.0%` speed & `+57.4%` Net MH/W vs M4; `-193.8 W` vs WildRig Stock |
-| **Keryx** (`keryx_pom`) | **Stock** (`1980 / 9524 MHz`) | **14.28 H/s** | **179.24 W** | `0.0797 H/W` | `0.0789 H/W` | `53.9°C` | End-to-end CUDA PoM walk verified |
+| **Quantus** (`quantus`) | **Stock** (`1678 / 9501 MHz`, `72.8°C`) | **400.70 MH/s** *(v1.0.0 cooled `405.28`)* | 338.62 W | `1.1833` | `1.1715` | `72.8°C` | `+1.75%` higher MH/s per MHz (`reduce96_fast` + fused terminal RC) |
+| **Quantus** (`quantus`) | **Eco** (`-lmc 405 -lgc 1500`) | **355.30 MH/s** *(peak `355.09 @ 179.92 W`)* | **183.43 W** | **`1.9370`** | **`1.9176`** *(`1.9539`)* | `54.4°C` | **#1 Efficiency**: Beats BzMiner (`1.8990` Net) & WildRig (`1.7731` Gross) |
+| **Conflux** (`cfx_octopus`) | **Stock** (`1800 / 9501 MHz`) | **79.84 MH/s** | **348.07 W** | **`0.2294`** | **`0.2271`** | `64.4°C` | 2-stage `MultiEval` + `Chase`, `c_keccak_rc` const cache, `0` spills (`80.1%` of WildRig) |
+| **NEB v2** (`neb_v2`, mainnet `KEP1`) | **Stock** (`1669 / 9501 MHz`) | **32.11 MH/s** | **345.17 W** | **`0.0930`** | **`0.0921`** | `62.0°C` | 4-bit nibble `m16n8k16` MMA (`+4.9%`, beats FreeForGem `31.23 MH/s`) |
+| **NEB v2** (`neb_v2`, mainnet `KEP1`) | **Eco** (`-lmc 405 -lgc 1500`) | **8.66 MH/s** | **106.26 W** | **`0.0815`** | **`0.0807`** | `49.2°C` | `+13.6%` speedup & `+15.8%` Net MH/W vs `v1.0.0` |
+| **NOID** (`noid_poseidon2b`) | **Stock** (`1929 / 9501 MHz`) | **17.06 MH/s** | **314.91 W** | **`0.0542`** | **`0.0536`** | `68.1°C` | 4-lane SoA-SMEM bit-slice, 256 nonces/warp (`+40.0%` vs `v1.0.0`, `168` regs, `0` spills) |
+| **NOID** (`noid_poseidon2b`) | **Eco** (`-lmc 405 -lgc 1500`) | **13.20 MH/s** | **111.76 W** | **`0.1181`** | **`0.1169`** | `49.9°C` | `+32.4%` speedup & `+30.8%` Net MH/W vs `v1.0.0`; `-192.4 W` vs WildRig Stock |
+| **Keryx** (`keryx_pom`) | **Stock** (`1980 / 9501 MHz`) | **14.28 H/s** | **179.03 W** | `0.0798 H/W` | `0.0790 H/W` | `54.0°C` | End-to-end CUDA PoM walk verified |
 
 ---
 
