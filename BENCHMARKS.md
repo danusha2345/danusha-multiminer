@@ -1,13 +1,40 @@
 # Verified Multi-GPU Benchmarks — `danusha multiminer v1`
 
 **Test Conditions**
-- CUDA Toolkit: `CUDA 12.8` (`-cudart static`, `sm_86`, `sm_89`, `sm_120`)
-- Self-tests: **5/5** `--gpu-selftest` checks **PASS (`rc=0`)** on every tested GPU (`quantus`, `noid`, `neb`, `cfx`, `keryx`)
-- Power Measurement: real-time **NVML** board power (`nvidia-smi` 1s sampling), `Net MH/W = (Hashrate / Power) × 0.99` (accounting for 1% dev fee)
+- CUDA Toolkit: `CUDA 12.8` (`-cudart static`, `sm_80`, `sm_86`, `sm_89`, `sm_120` + `compute_86` PTX)
+- Self-tests: **5/5** `--gpu-selftest` checks **PASS (`rc=0`)** on every tested GPU (`quantus`, `noid`, `neb`, `cfx` bit-exact CPU-vs-GPU M5 & Dual parity, `keryx` `[EXPERIMENTAL / NON-CONSENSUS SCAFFOLD]`)
+- Power Measurement: real-time **NVML** board power (`nvidia-smi`), `Net MH/W = (Hashrate / Power) × 0.99` (accounting for 1% dev fee)
 
 ---
 
-## 1. Multi-GPU Linux Verified Benchmarks (Vast.ai Docker, Stock Board Clocks, `v1.0.0`)
+## 0. Verified Multi-Gen Linux & Windows `v1.2.0` Benchmarks
+
+### Linux `x64` (`GLIBC <= 2.34`, SaladCloud Container Runtime, Driver `621.47`, `5/5` Selftest + Live Quantus / CFX / Dual E2E PASS)
+
+| GPU | Arch / Driver | Algo | Hashrate | NVML Power | Gross MH/W | **Net MH/W (1% fee)** | SM / MEM / Temp |
+|---|---|---|---:|---:|---:|---:|---|
+| **RTX 5060 Ti 16 GB** | `sm_120` / `621.47` | **Quantus** | **291.98 MH/s** | 164.76 W | 1.7722 | **1.7544** | `2752` / `13801` MHz / `68.3°C` |
+| **RTX 5060 Ti 16 GB** | `sm_120` / `621.47` | **Conflux (`cfx`)** | **53.42 MH/s** | 148.76 W | 0.3591 | **0.3555** | `2767` / `13801` MHz / `65.9°C` |
+| **RTX 5060 Ti 16 GB** | `sm_120` / `621.47` | **NEB v2 (`KEP1`)** | **29.27 MH/s** | 180.03 W | 0.1626 | **0.1610** | `2677` / `13801` MHz / `68.8°C` |
+| **RTX 5060 Ti 16 GB** | `sm_120` / `621.47` | **NOID (`poseidon2b`)** | **7.10 MH/s** | 86.22 W | 0.0823 | **0.0815** | `2820` / `13801` MHz / `58.2°C` |
+| **RTX 5060 Ti 16 GB** | `sm_120` / `621.47` | **Keryx (`keryx_pom`, scaffold)** | **20.39 H/s** | 56.49 W | — | — | `2827` / `13801` MHz / `53.1°C` |
+| **RTX 4070 12 GB** | `sm_89` / `621.47` | **Quantus** | **360.90 MH/s** | 198.40 W | 1.8191 | **1.8009** | `2715` / `10251` MHz / `64.7°C` |
+| **RTX 4070 12 GB** | `sm_89` / `621.47` | **Conflux (`cfx`)** | **66.64 MH/s** | 179.93 W | 0.3704 | **0.3667** | `2730` / `10251` MHz / `65.4°C` |
+| **RTX 4070 12 GB** | `sm_89` / `621.47` | **NEB v2 (`KEP1`)** | **26.57 MH/s** | 192.89 W | 0.1378 | **0.1364** | `2715` / `10251` MHz / `66.0°C` |
+| **RTX 4070 12 GB** | `sm_89` / `621.47` | **NOID (`poseidon2b`)** | **13.59 MH/s** | 106.07 W | 0.1281 | **0.1268** | `2730` / `10251` MHz / `55.3°C` |
+| **RTX 4070 12 GB** | `sm_89` / `621.47` | **Keryx (`keryx_pom`, scaffold)** | **19.76 H/s** | 56.79 W | — | — | `2745` / `10251` MHz / `50.3°C` |
+
+- Live E2E Stratum & Dual verification (`v1.2.0` Linux): `RTX 5060 Ti` (`Quantus` 4 shares, `CFX` 6 shares, `Dual quantus+cfx` 9+12 shares); `RTX 4070` (`Quantus` 5 shares, `CFX` 11 shares, `Dual quantus+cfx` 14+12 shares inside 12 GB VRAM).
+
+### Windows `Dual RTX 3090` (`sm_86`, `v1.2.0`, `5/5` Selftest + 5/5 Stratum & Dual E2E PASS)
+
+- **Quantus GPU 0 Stock (`--gpu-bench --duration 5`):** `414.59 MH/s` | **Eco (`--cclk 1500 --mclk 405`):** `406.86 MH/s` | **Dual 2× RTX 3090 (`-d 0,1` Live Stratum):** **`821.50 MH/s`**
+- **Conflux Octopus GPU 0 Stock:** `73.47 MH/s` (Bit-exact CPU-vs-GPU M5 & Dual selftest PASS; live `Dual quantus+cfx` on `-d 0,1` PASS across 4 concurrent workers)
+- **NEB v2 (`KEP1`) GPU 0 Stock:** `28.92 MH/s` | **NOID (`poseidon2b`):** `16.95 MH/s` | **Keryx (scaffold):** `13.98 H/s`
+
+---
+
+## 1. Multi-GPU Linux Verified Benchmarks (Stock Board Clocks, `v1.0.0`)
 
 | GPU | Arch / Driver | Algo | Hashrate | NVML Power | Gross MH/W | **Net MH/W (1% fee)** | SM / MEM / Temp |
 |---|---|---|---:|---:|---:|---:|---|
