@@ -2,12 +2,18 @@
 
 Modular multi-algorithm NVIDIA GPU miner orchestrator + CUDA workers (**Windows x64 + Linux x64**, CUDA 12.8 `-cudart static`: `sm_80` / `sm_86` Ampere, `sm_89` Ada Lovelace, `sm_120` Blackwell + `compute_86` PTX, Linux `GLIBC <= 2.34`).
 
-- **Binary Releases**: [Releases (`v1.2.0`)](https://github.com/danusha2345/danusha-multiminer/releases/tag/v1.2.0) | [Русский README](./README.md) | [Benchmarks](./BENCHMARKS.md)
+- **Binary Releases**: [Releases (`v1.3.0`)](https://github.com/danusha2345/danusha-multiminer/releases/tag/v1.3.0) | [Русский README](./README.md) | [Benchmarks](./BENCHMARKS.md)
 - **Source Code**: closed/private (this public repository hosts documentation, verified benchmarks, and compiled binary releases only).
-- **Dev fee**: **1%** (built-in debt-fair `DevFeeSchedule` supporting `--dev-fee-pool`)
+- The CLI displays a 1% rate. Version 1.3.0 has no configured fee wallets for the five bundled algorithms.
 - **Dedicated Pearl miner (`pearl_v3` / `pearl_v4`)**: [danusha-pearl-miner](https://github.com/danusha2345/danusha-pearl-miner)
 
 ---
+
+## Changes in 1.3.0
+
+- Quantus sends explicit hexadecimal nonces and targets. GPUs partition the pool range without overlap. Wide nonces preserve the high prefix, which must match at both endpoints.
+- NEB implements neb-pool/1 and checks model commitments and the mainnet dataset. To use a pool, download [neb-datasets.bin from NEB](https://github.com/SilasEigen/neb/releases/download/v1.2.0/neb-datasets.bin) into `bin/` alongside `algo-neb`. The SHA-256 is `57e22a4b8aacecb2ebae62f76307ddccb04198ed5c4ba15c1dee90ca7a7c2174`. Synthetic data is for tests only.
+- Keryx remains experimental. Its tests do not establish consensus compatibility. The benchmarks below describe earlier releases.
 
 ## What's New in `v1.2.0`
 
@@ -52,7 +58,7 @@ All tested GPUs passed **5/5 `--gpu-selftest` (`rc=0`)** and live Stratum / Dual
 
 ## Quick Start
 
-### Windows x64 (`danusha_multiminer-v1.2.0-win-x64.zip`)
+### Windows x64 (`danusha_multiminer-v1.3.0-win-x64.zip`)
 ```cmd
 danusha-multiminer.exe --list-devices
 danusha-multiminer.exe --gpu-selftest quantus
@@ -60,9 +66,9 @@ danusha-multiminer.exe --bench quantus --gpu-bench --duration 15
 danusha-multiminer.exe -a quantus -o <POOL_URL> -u <WALLET> -w rig01 --preset eco
 ```
 
-### Linux x64 (`danusha_multiminer-v1.2.0-linux-x64.tar.gz`, `GLIBC <= 2.34`)
+### Linux x64 (`danusha_multiminer-v1.3.0-linux-x64.tar.gz`, `GLIBC <= 2.34`)
 ```bash
-tar -xzf danusha_multiminer-v1.2.0-linux-x64.tar.gz
+tar -xzf danusha_multiminer-v1.3.0-linux-x64.tar.gz
 cd danusha-multiminer-linux-x64
 ./danusha-multiminer --list-devices
 ./danusha-multiminer --gpu-selftest quantus
@@ -72,7 +78,7 @@ cd danusha-multiminer-linux-x64
 
 ---
 
-## CLI Reference (`danusha-multiminer 1.2.0`)
+## CLI Reference (`danusha-multiminer 1.3.0`)
 
 - **Algorithms, Dual & Benchmark**: `-a, --algo`, `--dual`, `--dual-intensity`, `--bench`, `--gpu-bench`, `--duration`, `--gpu-selftest`, `--list-algos`, `--allow-experimental`
 - **Profitability & Auto-Tuner**: `--profit-switch`, `--profit-quotes-file <PATH>`, `--profit-min-gain <PCT>`, `--profit-min-dwell <S>`, `--elec-cost <USD/KWH>`, `--eff-tune`, `--eff-tune-max-drop <PCT>`
