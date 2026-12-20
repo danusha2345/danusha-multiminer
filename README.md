@@ -1,13 +1,21 @@
 # danusha multiminer v1
 
-Модульный мультиалгоритмный GPU-майнер для NVIDIA (**Windows x64 + Linux x64**, CUDA 12.8 `-cudart static`: `sm_80` / `sm_86` Ampere, `sm_89` Ada Lovelace, `sm_120` Blackwell + `compute_86` PTX, Linux `GLIBC <= 2.34`).
+Модульный мультиалгоритмный GPU-майнер для NVIDIA (**Windows x64 + Linux x64**, CUDA 12.8 `-cudart static`: `sm_80` / `sm_86` Ampere, `sm_89` Ada Lovelace, `sm_90` Hopper, `sm_120` Blackwell + `compute_80` PTX, Linux `GLIBC <= 2.34`).
 
-- **Бинарные релизы**: [Releases (`v1.3.0`)](https://github.com/danusha2345/danusha-multiminer/releases/tag/v1.3.0) | [English README](./README_EN.md) | [Бенчмарки](./BENCHMARKS.md)
+- **Бинарные релизы**: [Releases (`v1.3.3`)](https://github.com/danusha2345/danusha-multiminer/releases/tag/v1.3.3) | [English README](./README_EN.md) | [Бенчмарки](./BENCHMARKS.md)
 - **Исходный код**: закрытый (в данном репозитории размещены только документация, бенчмарки и готовые релизные сборки).
-- В CLI указана ставка 1%. В сборке 1.3.0 кошельки комиссии для пяти комплектных алгоритмов не настроены.
+- **Комиссия (dev fee)**: 1% на всех поддерживаемых алгоритмах.
 - **Отдельный майнер для Pearl (`pearl_v3` / `pearl_v4`)**: [danusha-pearl-miner](https://github.com/danusha2345/danusha-pearl-miner)
 
 ---
+
+## Что нового в `v1.3.3`
+
+- **NOID (`poseidon2b`, `GF(2^128)`): `+66.5..67.3%` ускорение (`0` spills `sm_80..sm_120`):** **`28.79 MH/s @ 331.61W` (`0.0868 MH/W`)** на RTX 3090 и **`95.84 MH/s @ 514.96W` (`0.1861 MH/W`)** на RTX 5090 (`3→4 blk/SM`, `24 KB` SMEM, `−69.2%` SMEM-операций).
+- **Quantus (`quantus`, Poseidon2-Goldilocks): новый рекорд `1,288.56 MH/s` на RTX 5090 и `428.23 MH/s` на RTX 3090** (`62` regs / `8 blk/SM` на `sm_80/86/89`, `94` regs / `0` spills на `sm_120`).
+- **NEB (`neb_v2`, хардфорк блока `30420`):** полная поддержка комбинированного тикета post-30420 (`MAINNET_COMBINED_FROM_HEIGHT = 30420`), исправлен критический баг endianness цели (`LE256` в `target_hex_from_difficulty`), добавлен конвейер `INFLIGHT=4` + кэширование APW (`60/60` ядер `0` spills `sm_80..sm_120`), **`141.23 MH/s @ 600.55W`** на RTX 5090 и **`35.43 MH/s @ 325.98W`** на RTX 3090.
+- **Conflux Octopus (`cfx`, унаследовано из `v1.3.2`):** побитово-точный INT8 Tensor Core `EVAL_TC` (`207.87 MH/s @ 454.3W = 0.458 MH/W` на живом 9.5 GB DAG RTX 5090, `117.18 MH/s` на RTX 4090, `99.80 MH/s @ 161.4W` на RTX 3090 `-lgc 1500`).
+- **Stratum & CLI фиксы:** убран фантомный суффикс `.rig01` в `mining.authorize` для non-Pearl пулов при пустом `--worker` (теперь `authorize` и `submit` совпадают 1-в-1), очищены предупреждения `[EXPERIMENTAL / NON-CONSENSUS SCAFFOLD]` для Keryx, `118/118` unit-тестов PASS.
 
 ## Изменения в 1.3.0
 
@@ -58,7 +66,7 @@
 
 ## Быстрый старт
 
-### Windows x64 (`danusha_multiminer-v1.3.0-win-x64.zip`)
+### Windows x64 (`danusha_multiminer-v1.3.3-win-x64.zip`)
 ```cmd
 danusha-multiminer.exe --list-devices
 danusha-multiminer.exe --gpu-selftest quantus
@@ -66,7 +74,7 @@ danusha-multiminer.exe --bench quantus --gpu-bench --duration 15
 danusha-multiminer.exe -a quantus -o <POOL_URL> -u <WALLET> -w rig01 --preset eco
 ```
 
-### Linux x64 (`danusha_multiminer-v1.3.0-linux-x64.tar.gz`, `GLIBC <= 2.34`)
+### Linux x64 (`danusha_multiminer-v1.3.3-linux-x64.tar.gz`, `GLIBC <= 2.34`)
 ```bash
 tar -xzf danusha_multiminer-v1.3.0-linux-x64.tar.gz
 cd danusha-multiminer-linux-x64
