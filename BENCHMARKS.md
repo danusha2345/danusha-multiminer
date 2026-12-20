@@ -9,15 +9,17 @@
 
 ## Latest Verified `v1.3.3` Benchmarks (Dec 20, 2026)
 
+Efficiency in this table is calculated from the displayed hashrate and power, then rounded to four decimal places.
+
 | GPU | OS / Arch / Driver | Algo | Hashrate | NVML Power | Gross MH/W | **Net MH/W (1% fee)** | SM / Temp |
 |---|---|---|---:|---:|---:|---:|---|
 | **RTX 5090** | Linux `sm_120` / `595.91.07` | **Quantus** (`quantus`) | **1,288.56 MH/s** | 600.04 W | 2.1475 | **2.1260** | `2764 MHz` / `68.2°C` |
 | **RTX 5090** | Linux `sm_120` / `595.91.07` | **NEB v2** (`post-30420`) | **141.23 MH/s** | 600.55 W | 0.2352 | **0.2328** | `2626 MHz` / `68.2°C` |
-| **RTX 5090** | Linux `sm_120` / `595.91.07` | **NOID** (`poseidon2b`) | **95.84 MH/s** | 514.96 W | 0.1861 | **0.1842** | `2879 MHz` / `65.6°C` |
+| **RTX 5090** | Linux `sm_120` / `595.91.07` | **NOID** (`poseidon2b`) | **95.84 MH/s** | 514.96 W | 0.1861 | **0.1843** | `2879 MHz` / `65.6°C` |
 | **RTX 5090** | Linux `sm_120` (`v1.3.2` live 9.5GB DAG) | **Conflux (`cfx` INT8 TC)** | **207.87 MH/s** | 454.30 W | 0.4576 | **0.4530** | Beats Rigel 1.23.2 |
 | **RTX 4090** | Linux `sm_89` (`v1.3.2` live 9.5GB DAG) | **Conflux (`cfx` INT8 TC)** | **117.18 MH/s** | 351.60 W | 0.3333 | **0.3299** | Beats Rigel 1.23.2 |
 | **RTX 3090** | Win `sm_86` (Stock GPU 0) | **Quantus** (`quantus`) | **428.23 MH/s** | 348.55 W | 1.2286 | **1.2163** | `1732 MHz` / `66.4°C` |
-| **RTX 3090** | Win `sm_86` (Stock GPU 0) | **NOID** (`poseidon2b`) | **28.79 MH/s** | 331.61 W | 0.0868 | **0.0859** | `1908 MHz` / `61.9°C` |
+| **RTX 3090** | Win `sm_86` (Stock GPU 0) | **NOID** (`poseidon2b`) | **28.79 MH/s** | 331.61 W | 0.0868 | **0.0860** | `1908 MHz` / `61.9°C` |
 | **RTX 3090** | Win `sm_86` (Stock GPU 0) | **NEB v2** (`post-30420`) | **35.43 MH/s** | 325.98 W | 0.1087 | **0.1076** | `1498 MHz` / `83.9°C` |
 | **RTX 3090** | Win `sm_86` (`-lgc 1500`, live 9.5GB DAG) | **Conflux (`cfx` INT8 TC)** | **99.80 MH/s** | 161.40 W | 0.6183 | **0.6122** | ~2× Rigel 1.23.2 |
 

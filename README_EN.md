@@ -76,7 +76,7 @@ danusha-multiminer.exe -a quantus -o <POOL_URL> -u <WALLET> -w rig01 --preset ec
 
 ### Linux x64 (`danusha_multiminer-v1.3.3-linux-x64.tar.gz`, `GLIBC <= 2.34`)
 ```bash
-tar -xzf danusha_multiminer-v1.3.0-linux-x64.tar.gz
+tar -xzf danusha_multiminer-v1.3.3-linux-x64.tar.gz
 cd danusha-multiminer-linux-x64
 ./danusha-multiminer --list-devices
 ./danusha-multiminer --gpu-selftest quantus
@@ -86,7 +86,7 @@ cd danusha-multiminer-linux-x64
 
 ---
 
-## CLI Reference (`danusha-multiminer 1.3.0`)
+## CLI Reference (`danusha-multiminer 1.3.3`)
 
 - **Algorithms, Dual & Benchmark**: `-a, --algo`, `--dual`, `--dual-intensity`, `--bench`, `--gpu-bench`, `--duration`, `--gpu-selftest`, `--list-algos`, `--allow-experimental`
 - **Profitability & Auto-Tuner**: `--profit-switch`, `--profit-quotes-file <PATH>`, `--profit-min-gain <PCT>`, `--profit-min-dwell <S>`, `--elec-cost <USD/KWH>`, `--eff-tune`, `--eff-tune-max-drop <PCT>`
