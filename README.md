@@ -1,13 +1,21 @@
-# danusha multiminer v1
+# danusha Multi-Miner
 
 Модульный мультиалгоритмный GPU-майнер для NVIDIA (**Windows x64 + Linux x64**, CUDA 12.8 `-cudart static`: `sm_80` / `sm_86` Ampere, `sm_89` Ada Lovelace, `sm_90` Hopper, `sm_120` Blackwell + `compute_80` PTX, Linux `GLIBC <= 2.34`).
 
-- **Бинарные релизы**: [Releases (`v1.3.3`)](https://github.com/danusha2345/danusha-multiminer/releases/tag/v1.3.3) | [English README](./README_EN.md) | [Бенчмарки](./BENCHMARKS.md)
+- **Скачать** · [GitHub](https://github.com/danusha2345/danusha-multiminer/releases) · [GitLab](https://gitlab.com/pipecpriam/danusha-multiminer/-/releases) | [English README](./README_EN.md) | [Бенчмарки](./BENCHMARKS.md)
 - **Исходный код**: закрытый (в данном репозитории размещены только документация, бенчмарки и готовые релизные сборки).
 - **Комиссия (dev fee)**: 1% на всех поддерживаемых алгоритмах.
-- **Отдельный майнер для Pearl (`pearl_v3` / `pearl_v4`)**: [danusha-pearl-miner](https://github.com/danusha2345/danusha-pearl-miner)
+- **danusha Pearl Miner** · [GitHub](https://github.com/danusha2345/danusha-pearl-miner/releases) · [GitLab](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases)
 
 ---
+
+## Что нового в v1.3.4
+
+Обновлено CUDA-ядро Quantus для SM 120. В парных тестах на RTX 5090 под Linux новый воркер с профилем максимальной пропускной способности оказался **на 1,9–4,3% быстрее** версии 1.3.3. Результат зависит от настроек карты и характера нагрузки. [Условия замеров](./BENCHMARKS.md).
+
+Для частой смены заданий перед запуском майнера задайте `DANUSHA_QUANTUS_INTENSITY=75` и `DANUSHA_QUANTUS_BATCH_CAP=6963200`. На RTX 5090 при 400 Вт медиана времени до завершения короткого задания после переключения снизилась с 8,66 до 4,65 мс по сравнению с профилем 90 / 13926400. В обоих режимах скорость составила около 1054 MH/s.
+
+Настройки действуют на все воркеры Quantus, запущенные одним процессом майнера. На отдельный тест `--gpu-bench` они не влияют. Для возврата к штатным настройкам уберите обе переменные.
 
 ## Что нового в `v1.3.3`
 
@@ -66,7 +74,7 @@
 
 ## Быстрый старт
 
-### Windows x64 (`danusha_multiminer-v1.3.3-win-x64.zip`)
+### Windows x64 (`danusha_multiminer-v1.3.4-win-x64.zip`)
 ```cmd
 danusha-multiminer.exe --list-devices
 danusha-multiminer.exe --gpu-selftest quantus
@@ -74,9 +82,9 @@ danusha-multiminer.exe --bench quantus --gpu-bench --duration 15
 danusha-multiminer.exe -a quantus -o <POOL_URL> -u <WALLET> -w rig01 --preset eco
 ```
 
-### Linux x64 (`danusha_multiminer-v1.3.3-linux-x64.tar.gz`, `GLIBC <= 2.34`)
+### Linux x64 (`danusha_multiminer-v1.3.4-linux-x64.tar.gz`, `GLIBC <= 2.34`)
 ```bash
-tar -xzf danusha_multiminer-v1.3.3-linux-x64.tar.gz
+tar -xzf danusha_multiminer-v1.3.4-linux-x64.tar.gz
 cd danusha-multiminer-linux-x64
 ./danusha-multiminer --list-devices
 ./danusha-multiminer --gpu-selftest quantus
@@ -86,7 +94,7 @@ cd danusha-multiminer-linux-x64
 
 ---
 
-## Основные флаги CLI (`danusha-multiminer 1.3.3`)
+## Основные флаги CLI (`danusha-multiminer 1.3.4`)
 
 - **Алгоритмы, дуал и бенчмарк**: `-a, --algo`, `--dual`, `--dual-intensity`, `--bench`, `--gpu-bench`, `--duration`, `--gpu-selftest`, `--list-algos`, `--allow-experimental`
 - **Профит-свитчер и автотюн**: `--profit-switch`, `--profit-quotes-file <PATH>`, `--profit-min-gain <PCT>`, `--profit-min-dwell <S>`, `--elec-cost <USD/KWH>`, `--eff-tune`, `--eff-tune-max-drop <PCT>`

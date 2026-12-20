@@ -7,7 +7,18 @@
 
 ---
 
-## Latest Verified `v1.3.3` Benchmarks (Dec 20, 2026)
+## v1.3.4 · Quantus on RTX 5090
+
+These Linux measurements used the pre-release SM 120 worker. Each comparison used one card and the same sequence of fixed-size jobs. The results describe worker throughput before fees. The standalone GPU benchmark uses a different batch planner.
+
+| Power limit | v1.3.3 | Updated worker, intensity 90 and cap 13926400 | Speed change | Change in MH/s per watt |
+|---|---:|---:|---:|---:|
+| 575 W | 1216.54 MH/s | 1239.58 MH/s | +1.89% | +2.16% |
+| 600 W | 1205.50 MH/s | 1257.78 MH/s | +4.34% | +4.36% |
+
+On a third card at 400 W, intensity 75 with a cap of 6963200 gave 1054.29 MH/s against 1054.45 MH/s for 90 and 13926400. In 100 replacement tests per profile, the median time to finish a 1,048,576-nonce probe after replacing a long job fell from 8.66 to 4.65 ms. The 95th percentile fell from 13.70 to 7.68 ms. These measurements do not establish a pool-side stale share rate.
+
+## Archived `v1.3.3` benchmarks (Dec 20, 2026)
 
 Efficiency in this table is calculated from the displayed hashrate and power, then rounded to four decimal places.
 

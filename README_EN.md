@@ -1,13 +1,21 @@
-# danusha multiminer v1
+# danusha Multi-Miner
 
 Modular multi-algorithm NVIDIA GPU miner orchestrator + CUDA workers (**Windows x64 + Linux x64**, CUDA 12.8 `-cudart static`: `sm_80` / `sm_86` Ampere, `sm_89` Ada Lovelace, `sm_90` Hopper, `sm_120` Blackwell + `compute_80` PTX, Linux `GLIBC <= 2.34`).
 
-- **Binary Releases**: [Releases (`v1.3.3`)](https://github.com/danusha2345/danusha-multiminer/releases/tag/v1.3.3) | [Русский README](./README.md) | [Benchmarks](./BENCHMARKS.md)
+- **Downloads** · [GitHub](https://github.com/danusha2345/danusha-multiminer/releases) · [GitLab](https://gitlab.com/pipecpriam/danusha-multiminer/-/releases) | [Русский README](./README.md) | [Benchmarks](./BENCHMARKS.md)
 - **Source Code**: closed/private (this public repository hosts documentation, verified benchmarks, and compiled binary releases only).
 - **Dev Fee**: 1% across supported algorithms.
-- **Dedicated Pearl miner (`pearl_v3` / `pearl_v4`)**: [danusha-pearl-miner](https://github.com/danusha2345/danusha-pearl-miner)
+- **danusha Pearl Miner** · [GitHub](https://github.com/danusha2345/danusha-pearl-miner/releases) · [GitLab](https://gitlab.com/pipecpriam/danusha-pearl-miner/-/releases)
 
 ---
+
+## What’s new in v1.3.4
+
+Quantus uses an updated CUDA kernel on SM 120 GPUs. On a Linux RTX 5090, the updated worker with the throughput profile processed **1.9–4.3% more work per second** than v1.3.3 in paired tests. Results depend on GPU settings and workload. See [measurements](./BENCHMARKS.md).
+
+For frequent job changes, set `DANUSHA_QUANTUS_INTENSITY=75` and `DANUSHA_QUANTUS_BATCH_CAP=6963200` before starting the miner. On a 400 W RTX 5090, median time to complete a small job after switching dropped from 8.66 to 4.65 ms compared with the throughput profile (90 / 13926400). Both profiles sustained about 1054 MH/s.
+
+These optional settings apply to Quantus mining workers launched by the same process. They do not affect the standalone GPU benchmark. Remove both variables to restore the previous defaults.
 
 ## What's New in `v1.3.3`
 
@@ -66,7 +74,7 @@ All tested GPUs passed **5/5 `--gpu-selftest` (`rc=0`)** and live Stratum / Dual
 
 ## Quick Start
 
-### Windows x64 (`danusha_multiminer-v1.3.3-win-x64.zip`)
+### Windows x64 (`danusha_multiminer-v1.3.4-win-x64.zip`)
 ```cmd
 danusha-multiminer.exe --list-devices
 danusha-multiminer.exe --gpu-selftest quantus
@@ -74,9 +82,9 @@ danusha-multiminer.exe --bench quantus --gpu-bench --duration 15
 danusha-multiminer.exe -a quantus -o <POOL_URL> -u <WALLET> -w rig01 --preset eco
 ```
 
-### Linux x64 (`danusha_multiminer-v1.3.3-linux-x64.tar.gz`, `GLIBC <= 2.34`)
+### Linux x64 (`danusha_multiminer-v1.3.4-linux-x64.tar.gz`, `GLIBC <= 2.34`)
 ```bash
-tar -xzf danusha_multiminer-v1.3.3-linux-x64.tar.gz
+tar -xzf danusha_multiminer-v1.3.4-linux-x64.tar.gz
 cd danusha-multiminer-linux-x64
 ./danusha-multiminer --list-devices
 ./danusha-multiminer --gpu-selftest quantus
@@ -86,7 +94,7 @@ cd danusha-multiminer-linux-x64
 
 ---
 
-## CLI Reference (`danusha-multiminer 1.3.3`)
+## CLI Reference (`danusha-multiminer 1.3.4`)
 
 - **Algorithms, Dual & Benchmark**: `-a, --algo`, `--dual`, `--dual-intensity`, `--bench`, `--gpu-bench`, `--duration`, `--gpu-selftest`, `--list-algos`, `--allow-experimental`
 - **Profitability & Auto-Tuner**: `--profit-switch`, `--profit-quotes-file <PATH>`, `--profit-min-gain <PCT>`, `--profit-min-dwell <S>`, `--elec-cost <USD/KWH>`, `--eff-tune`, `--eff-tune-max-drop <PCT>`
