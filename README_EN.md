@@ -9,6 +9,14 @@ Modular multi-algorithm NVIDIA GPU miner orchestrator + CUDA workers (**Windows 
 
 ---
 
+## What's New in `v1.3.5`
+
+- **Quantus (`quantus`, SM 120 Linux):** embedded `qmb_v52_2x_reg56_noreuse_nomerc.cubin` (`REG:56`, `2x-ILP`, fixed `.reuse` penalty, `npt=1`, `467/467` bit-exact `--gpu-selftest`). On **RTX 5090** (`575 W`, Kryptex): **`1.6412 GH/s` raw / `1.6248 GH/s` net @ `560.97 W`** (**`+39%`** vs `v1.3.4`!). On `sm_80/86/89/90` (and Windows), the proven `v1.3.4` CUDA kernel (`0` spills) is retained.
+- **NOID (`poseidon2b`):** **`1.88×–2.26×`** speedup across all 4 GPUs (`100%` bit-exact selftest): RTX 5090 **`182.77 MH/s @ 480 W`** (`+103.5%`), RTX 5080 **`106.99 MH/s @ 302 W`** (`+125.8%`), RTX 4090 **`121.83 MH/s @ 353 W`** (`+88.4%`), RTX 3090 eco **`36.71 MH/s @ 160 W`** (`+91.4%`).
+- **NEB (`neb_v2`, post-30420):** beats `BzMiner v101.00` by **`+71%..+285%`** — RTX 5090 **`119.76`** dense / **`295.10 MH/s`** trained-sim, RTX 5080 **`77.66 / 174.63 MH/s`** (vs `45.33`), RTX 4090 **`92.58 / 213.36 MH/s`** (vs `120.76`), RTX 3090 eco **`74.38 MH/s`** (`+26.0%`).
+- **Conflux Octopus (`cfx`):** beats `BzMiner v101.00` by **`+24%..+111%`** — RTX 5090 **`418.90 MH/s @ 480 W`** (vs `198.74`), RTX 5080 **`222.47 MH/s @ 302 W`** (vs `123.91`), RTX 4090 **`334.30 MH/s @ 382 W`**, RTX 3090 eco **`115.28 MH/s @ 209.85 W`** (vs `92.81 @ 286.55 W`, **`+69.5%` MH/W**).
+- Full measurements in [BENCHMARKS.md](./BENCHMARKS.md).
+
 ## What’s new in v1.3.4
 
 Quantus uses an updated CUDA kernel on SM 120 GPUs. On a Linux RTX 5090, the updated worker with the throughput profile processed **1.9–4.3% more work per second** than v1.3.3 in paired tests. Results depend on GPU settings and workload. See [measurements](./BENCHMARKS.md).
@@ -74,7 +82,7 @@ All tested GPUs passed **5/5 `--gpu-selftest` (`rc=0`)** and live Stratum / Dual
 
 ## Quick Start
 
-### Windows x64 (`danusha_multiminer-v1.3.4-win-x64.zip`)
+### Windows x64 (`danusha_multiminer-v1.3.5-win-x64.zip`)
 ```cmd
 danusha-multiminer.exe --list-devices
 danusha-multiminer.exe --gpu-selftest quantus
@@ -82,9 +90,9 @@ danusha-multiminer.exe --bench quantus --gpu-bench --duration 15
 danusha-multiminer.exe -a quantus -o <POOL_URL> -u <WALLET> -w rig01 --preset eco
 ```
 
-### Linux x64 (`danusha_multiminer-v1.3.4-linux-x64.tar.gz`, `GLIBC <= 2.34`)
+### Linux x64 (`danusha_multiminer-v1.3.5-linux-x64.tar.gz`, `GLIBC <= 2.34`)
 ```bash
-tar -xzf danusha_multiminer-v1.3.4-linux-x64.tar.gz
+tar -xzf danusha_multiminer-v1.3.5-linux-x64.tar.gz
 cd danusha-multiminer-linux-x64
 ./danusha-multiminer --list-devices
 ./danusha-multiminer --gpu-selftest quantus
@@ -94,7 +102,7 @@ cd danusha-multiminer-linux-x64
 
 ---
 
-## CLI Reference (`danusha-multiminer 1.3.4`)
+## CLI Reference (`danusha-multiminer 1.3.5`)
 
 - **Algorithms, Dual & Benchmark**: `-a, --algo`, `--dual`, `--dual-intensity`, `--bench`, `--gpu-bench`, `--duration`, `--gpu-selftest`, `--list-algos`, `--allow-experimental`
 - **Profitability & Auto-Tuner**: `--profit-switch`, `--profit-quotes-file <PATH>`, `--profit-min-gain <PCT>`, `--profit-min-dwell <S>`, `--elec-cost <USD/KWH>`, `--eff-tune`, `--eff-tune-max-drop <PCT>`

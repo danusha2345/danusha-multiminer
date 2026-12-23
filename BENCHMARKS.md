@@ -7,6 +7,28 @@
 
 ---
 
+## v1.3.5 · Verified 4-GPU H2H Highlights (Dec 23, 2026)
+
+| GPU | Algo | Hashrate (Raw) | Power | Comparison / Notes |
+|---|---|---:|---:|---|
+| **RTX 5090** *(Vast.ai, `575 W`, drv `590.48.01`)* | **Quantus** (`v52_reg56` SM120) | **1,641.2 MH/s** *(net `1,624.8`)* | 560.97 W | **`+39%`** vs v1.3.4; `467/467` bit-exact; SRBMiner v3.9.9: `1,974.9` raw / `1,935.4` net @ `574.98 W` |
+| **RTX 5090** *(`480 W`)* | **NOID** (`poseidon2b`) | **182.77 MH/s** | 480.05 W | **`+103.5%`** vs v1.3.4; selftest PASS |
+| **RTX 5090** *(`480 W`)* | **NEB** (`post-30420`) | **119.76** dense / **295.10** trained MH/s | 479.96 W | **`+38.8%`** trained vs v1.3.4 |
+| **RTX 5090** *(`480 W`)* | **CFX** (`octopus`) | **418.90 MH/s** | 480.00 W | **`+110.8%`** vs BzMiner v101.00 (`198.74 MH/s`) |
+| **RTX 5080** *(`302 W`)* | **NOID** (`poseidon2b`) | **106.99 MH/s** | 302.38 W | **`+125.8%`** vs v1.3.4 |
+| **RTX 5080** *(`302 W`)* | **NEB** (`post-30420`) | **77.66** dense / **174.63** trained MH/s | 302.39 W | **`+71.3%..+285%`** vs BzMiner v101.00 (`45.33 MH/s`) |
+| **RTX 5080** *(`302 W`)* | **CFX** (`octopus`) | **222.47 MH/s** | 302.33 W | **`+79.5%`** vs BzMiner v101.00 (`123.91 MH/s`) |
+| **RTX 4090** *(`353–382 W`)* | **NOID** (`poseidon2b`) | **121.83 MH/s** | 353.18 W | **`+88.4%`** vs v1.3.4 |
+| **RTX 4090** *(`381 W`)* | **NEB** (`post-30420`) | **92.58** dense / **213.36** trained MH/s | 381.37 W | **`+76.7%`** trained vs BzMiner v101.00 (`120.76 MH/s`) |
+| **RTX 4090** *(`382 W`)* | **CFX** (`octopus`) | **334.30 MH/s** | 381.94 W | Live verified |
+| **RTX 3090** *(eco)* | **NOID** (`poseidon2b`) | **36.71 MH/s** | 160.33 W | **`+91.4%`** vs v1.3.4 |
+| **RTX 3090** *(eco)* | **NEB** (`post-30420`) | **74.38 MH/s** (trained) | eco | **`+26.0%`** vs v1.3.4 (`-24.3 W` in dense) |
+| **RTX 3090** *(eco)* | **CFX** (`octopus`) | **115.28 MH/s** | 209.85 W | **`+24.2%`**, **`-76.7 W`**, **`+69.5%` MH/W** vs BzMiner v101.00 (`92.81 @ 286.55 W`) |
+
+*Note: Linux `libalgo_quantus_cuda.so` embeds `qmb_v52_2x_reg56_noreuse_nomerc.cubin` for `sm_120` (`npt=1` auto-adaptation). On `sm_80/86/89/90` and Windows, the proven `v1.3.4` CUDA kernel (`0` spills) is retained (an experimental `sm_89` rewrite passed `467/467` but measured `847.5 MH/s` vs `v1.3.4` `958 MH/s` and was discarded).*
+
+---
+
 ## v1.3.4 · Quantus on RTX 5090
 
 These Linux measurements used the pre-release SM 120 worker. Each comparison used one card and the same sequence of fixed-size jobs. The results describe worker throughput before fees. The standalone GPU benchmark uses a different batch planner.
