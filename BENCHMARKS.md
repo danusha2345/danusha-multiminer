@@ -7,7 +7,7 @@
 
 ---
 
-## v1.3.5 · Root-VM & Bare-Metal Multi-Point Efficiency Sweeps (Dec 23, 2026)
+## v1.3.6 · Root-VM & Bare-Metal Multi-Point Efficiency Sweeps (Dec 23, 2026)
 
 All points measured with real `nvidia-smi -pl / -lgc / -lmc` control (`--gpu-bench --duration 10`, RTX 3090 `--duration 12`, 1s NVML power sampling).
 
@@ -91,7 +91,7 @@ All points measured with real `nvidia-smi -pl / -lgc / -lmc` control (`--gpu-ben
 
 ---
 
-## v1.3.5 · Verified 4-GPU H2H Highlights (Dec 23, 2026)
+## v1.3.6 · Verified 4-GPU H2H Highlights (Dec 23, 2026)
 
 | GPU | Algo | Hashrate (Raw) | Power | Comparison / Notes |
 |---|---|---:|---:|---|
