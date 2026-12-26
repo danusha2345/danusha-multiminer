@@ -18,20 +18,158 @@ Extract the entire archive. Replace `POOL_URL` with the pool URL including schem
 ./danusha-multiminer -a quantus -o POOL_URL -u WALLET -w rig01
 ```
 
-Set `-a` to `quantus`, `noid`, `cfx` or `neb`. Use `--gpu-selftest quantus` for an offline check.
+Set `-a` to `quantus`, `noid`, `cfx` or `neb`. Use `--help` for a summary or `--gpu-selftest quantus` for an offline check.
 
 To mine **NEB**, download `neb-datasets.bin` from [NEB releases](https://github.com/SilasEigen/neb/releases) and save it as `bin/neb-datasets.bin`.
 
-**Keryx (KRX)** requires a separate [Keryx Miner](https://github.com/Keryx-Labs/keryx-miner/releases) installation. Its own fees apply. Multi-Miner adds no fee. Check the configuration first, then remove `--dry-run` to connect.
+**Keryx (KRX)** requires a separate [Keryx Miner](https://github.com/Keryx-Labs/keryx-miner/releases) installation. Its own fees apply. Multi-Miner adds no fee. Replace `KRX_WALLET` with a mainnet Keryx wallet and enter the absolute executable path. Check the configuration first, then remove `--dry-run` to connect.
 
 ```bash
-./danusha-multiminer -a krx -d 0 -o POOL_URL -u keryx:ADDRESS --keryx-miner /path/to/keryx-miner --keryx-tier very-light --dry-run
+./danusha-multiminer -a krx -d 0 -o POOL_URL -u KRX_WALLET --keryx-miner /path/to/keryx-miner --keryx-tier very-light --dry-run
 ```
 
 ## Tuning
 
 - `--preset perf-watt` sets the desktop RTX 5090 core to 2100 MHz for CFX or 1650 MHz for the other built-in algorithms. CFX and NEB verify results in parallel with GPU work.
 - Use `--eff-tune --eff-tune-max-drop 3` to tune a single algorithm with a 3% speed loss limit.
-- Manual controls include `--cclk`, `--mclk`, `--pl` and `--vcore-target` for undervolting on supported Windows systems. Choose one tuning mode at a time.
+- Manual controls include `--cclk`, `--mclk`, `--coff`, `--moff` and `--pl`. Manual voltage control via `--vcore-target` is inactive in 1.3.8.
 
 In local RTX 5090 tests at matched clocks, the preset improved efficiency by **5.8% for CFX** and **4.8% for NEB**. Board power increased. [Results and test conditions](BENCHMARKS.md)
+
+<details>
+<summary><strong>All command-line options and limitations in 1.3.8</strong></summary>
+
+Short and long forms are equivalent. These tables cover launcher options, including those omitted from `--help`.
+
+### Offline diagnostics and tests
+
+Run each command from the extracted directory in PowerShell.
+
+```powershell
+.\danusha-multiminer.exe --version
+.\danusha-multiminer.exe --help
+.\danusha-multiminer.exe --list-algos
+.\danusha-multiminer.exe --list-devices
+```
+
+On Linux use `./danusha-multiminer` with the same options.
+
+| Option | Purpose |
+|---|---|
+| `-h`, `--help` | Show the built-in help |
+| `-V`, `--version` | Show launcher version |
+| `--list-algos` | List known algorithms. Version 1.3.8 also lists Pearl, Tari and Ergo, although their workers are absent from both archives |
+| `--list-devices` | List detected GPUs for the selected backend |
+| `--dry-run` | Check the normal mining plan or external Keryx arguments and paths. Tests can still run with this flag |
+| `--gpu-selftest ALGO` | Run an offline worker check. Can load the GPU. Keryx checks only the inner PoM v5 witness or runs a simulator |
+| `--bench ALGO` | Benchmark a worker via IPC |
+| `--gpu-bench` | Benchmark CUDA. Specify the algorithm with `--bench` or `-a` |
+| `--duration SEC` | Benchmark length, default 15 s, minimum 1 s |
+
+### Algorithm and devices
+
+| Option | Purpose |
+|---|---|
+| `-a`, `--algo NAME` | Set explicitly. Built-in choices are `quantus`, `noid`, `cfx` and `neb`. Example dual pair — `quantus+cfx`. NEB mainnet requires `bin/neb-datasets.bin` |
+| `-d`, `--devices LIST` | Comma-separated GPU IDs, e.g. `0,2` |
+| `--backend NAME` | Use `auto` or `cuda`. The launcher recognizes `hip` and `xmx`, but both archives ship only CUDA libraries |
+| `--dual ALGO` | Companion algorithm. This release includes `cfx` for this role |
+| `--dual-intensity %` | Primary algorithm's share in dual mode, 10–90%, default 70% |
+| `--allow-experimental` | Allow eligible experimental workers. Built-in Keryx remains offline only |
+
+### Clocks, voltage and power
+
+Clocks and offsets take one MHz value or a comma-separated list for multiple GPUs. Support varies by OS, driver and card. Ranges below describe accepted inputs.
+
+| Option | Purpose |
+|---|---|
+| `--preset MODE` | Select `quiet`, `eco`, `balanced`, `max`, `safe-12v` (also `safe`) or `perf-watt` |
+| `--cclk MHz`, `--mclk MHz` | Lock the core and memory clocks respectively |
+| `--coff MHz`, `--moff MHz` | Set core and memory offsets respectively |
+| `--pl W` | Set the power limit |
+| `--power-save LEVEL` | Per-GPU level 0–3. Passed through the environment. The bundled 1.3.8 workers do not read this setting |
+| `--force-low-mclk` | Bypass the profile's low memory clock restriction. May reduce speed or stability |
+| `--reset-gpus` | Restore stock clocks, power limits and fans. Affects all cards on the selected backend unless devices are specified |
+
+**perf-watt restrictions.** Desktop RTX 5090, CUDA, single algorithm. Select one card for a GPU benchmark. Only `--cclk` can override clocks or limits. Disable automatic tuning, profit switching, API control and GPU handoff.
+
+### Cooling and monitoring
+
+| Option | Purpose |
+|---|---|
+| `--fan %` | Fixed fan speed |
+| `--fan-eco` | Automatic fan control |
+| `--target-temp °C` | Target temperature for automatic fan control |
+| `--fan-min %`, `--fan-max %` | Minimum and maximum fan speeds |
+| `--max-temp °C` | Temperature threshold for pausing |
+| `--watchdog SEC` | Timeout, default 45 s. Positive values below 5 are raised to 5. Zero disables the watchdog |
+| `--no-watchdog` | Disable the watchdog |
+| `--yield-gpu` | Pause when an external workload is detected |
+
+### Efficiency tuning and profit switching
+
+| Option | Purpose |
+|---|---|
+| `--eff-tune` | Tune one algorithm for efficiency using NVML telemetry |
+| `--eff-tune-max-drop %` | Maximum allowed speed loss, default 3% |
+| `--uv-margin MHz` | Core offset margin during tuning, default 30 MHz |
+| `--save-profile FILE` | Save verified tuning results to this path |
+| `--profit-switch` | Switch algorithms automatically based on profitability |
+| `--profit-quotes-file FILE` | JSON array of `ProfitQuote` entries |
+| `--profit-min-gain %` | Minimum gain required to switch, default 5% |
+| `--profit-min-dwell SEC` | Minimum time between switches, default 600 s |
+| `--elec-cost PRICE` | Electricity cost in USD per kWh, default 0.10 |
+
+### Connection and fee settings
+
+| Option | Purpose |
+|---|---|
+| `-o`, `--pool URL` | Primary and backup pools. Repeat or use a comma-separated list |
+| `-u`, `--wallet VALUE` | Wallet for the main coin |
+| `-w`, `--worker NAME` | Worker name |
+| `-p`, `--password VALUE` | Pool worker password. Never enter your wallet password |
+| `--dual-pool URL` | Pools for the second coin |
+| `--dual-wallet VALUE`, `--dual-worker NAME` | Wallet and worker for the second coin |
+| `--dual-pass VALUE`, `--dual-password VALUE` | Pool worker password for the second coin |
+| `--pool-auto-ping` | Sort failover pools by latency |
+| `--proxy URL` | SOCKS5 proxy |
+| `--agent STRING` | Client identifier sent to the pool |
+| `--tls-insecure` | Weaken TLS certificate validation |
+| `--dev-fee-pool URL`, `--dev-fee-wallet VALUE` | Override the pool and wallet during developer fee intervals |
+| `--dev-fee-slice-secs SEC` | Fee interval length, 2–120 s, default 10 s |
+| `--quiet-dev-fee` | Hide fee switch messages. The fee still applies |
+
+### Web dashboard
+
+| Option | Purpose |
+|---|---|
+| `--api-port PORT` | HTTP API and dashboard. Disabled at 0 by default. Listens on all IPv4 interfaces when enabled. Restrict external access |
+| `--api-control`, `--oc-live` | With the API enabled, allow control commands including GPU setting changes |
+
+### External Keryx
+
+Pool mining requires `-a krx`, `-o`, `-u` and `--keryx-miner`. Optional flags are `-d`, `--dry-run`, `--models-dir` and `--keryx-tier`. Provide one pool with a port and no embedded credentials. Supported schemes are `grpc`, `stratum+tcp`, `stratum+tls` and `stratum+ssl`. By default all visible CUDA GPUs are used. Multi-Miner clock settings do not apply.
+
+| Option | Purpose |
+|---|---|
+| `--keryx-miner PATH` | Absolute path to a separate Keryx Miner executable |
+| `--models-dir DIR` | Existing absolute model directory |
+| `--keryx-tier LEVEL` | `very-light`, `light`, `default`, `high`, `very-high`, `ultra`, `very-ultra`, `max`, `very-max` |
+
+### Inactive and legacy options
+
+In normal mining mode 1.3.8 accepts voltage and Fabric settings without applying them to hardware. Automatic tuning with `--eff-tune` runs separately.
+
+| Option | Limitation in 1.3.8 |
+|---|---|
+| `--vcore-target mV` | Core voltage target. Manual control is inactive |
+| `--override-voltage-cap` | Remove the software floor during voltage parsing. Does not change the actual voltage |
+| `--xbar-ratio RATIO`, `--fabric-clock-ratio RATIO` | Fabric/XBAR ratio, 0.45–1.00. Not applied |
+| `--fabric-min-mv mV` | MSVDD floor, 575–1000 mV. Not applied |
+| `--profile FILE` | The launcher accepts the path without loading the profile |
+| `--vf-lock-mv mV` | Voltage is not applied. The flag affects compatibility checks and cleanup |
+| `--neb-slots LIST` | Legacy NEB slot filter, ignored from block 30420 |
+| `--neb-kepler-cclk MHz`, `--neb-kepler-mclk MHz` | Legacy slot 0 core and memory clocks before block 30420 |
+| `--neb-tess-cclk MHz`, `--neb-tess-mclk MHz` | Legacy slot 1 core and memory clocks before block 30420 |
+
+</details>
