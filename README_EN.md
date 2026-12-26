@@ -8,6 +8,8 @@ NVIDIA GPU miner for Windows and Linux x64. Built-in algorithms include Quantus,
 
 **New in 1.3.9** · Faster CPU checks for shares, NEB dataset validation and stricter GPU selection. Mining requires an initial `-a` even with `--profit-switch`.
 
+The revised 1.3.9 build rejects malformed benchmark and reset options. If you have the first build, download the archive again and verify it against the updated `SHA256SUMS.txt`.
+
 ## Quick start
 
 Extract the entire archive. Replace `POOL_URL` with the pool URL including scheme and port, and `WALLET` with your wallet address. Use the first command on Windows and the second on Linux.
@@ -99,7 +101,7 @@ Clocks and offsets take one MHz value or a comma-separated list for multiple GPU
 | `--pl W` | Set the power limit |
 | `--power-save LEVEL` | Per-GPU level 0–3. Passed through the environment. The bundled 1.3.9 workers do not read this setting |
 | `--force-low-mclk` | Bypass the profile's low memory clock restriction. May reduce speed or stability |
-| `--reset-gpus` | Restore stock clocks, power limits and fans. Affects all cards on the selected backend unless devices are specified |
+| `--reset-gpus` | To restore stock settings, select a GPU with `-d 0` or all GPUs with `-d all`. Check the selection with `--dry-run` first. An incomplete reset returns an error. |
 
 **perf-watt restrictions.** Desktop RTX 5090, CUDA, single algorithm. Select one card for a GPU benchmark. Only `--cclk` can override clocks or limits. Disable automatic tuning, profit switching, API control and GPU handoff.
 
