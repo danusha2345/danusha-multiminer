@@ -1,4 +1,17 @@
-# Verified Multi-GPU Benchmarks — `danusha multiminer v1`
+# danusha Multi-Miner benchmarks
+
+## 1.3.8 · Desktop RTX 5090
+
+Local Stratum, Ubuntu 22.04, driver 580.95.05, 13,801 MHz memory. The same build ran with `--preset perf-watt` and with its worker optimizations disabled at matching clocks. Board power excludes the host CPU. Rates come from unique submissions before fees.
+
+| Workload | Core target | MH/s off → on | Watts off → on | MH/J gain |
+|---|---:|---:|---:|---:|
+| CFX, full DAG, epoch 310 | 2100 MHz | 128.49 → 161.91 | 296 → 353 | +5.8% |
+| NEB, two sparse models | 1650 MHz | 113.71 → 134.34 | 236 → 266 | +4.8% |
+
+CFX ran twice per setting in reverse order. NEB ran once per setting with a new job every 8 seconds. CPU replay verified all 12,559 submissions, including warm-up. These short tests measure the preset at a fixed workload. Pool difficulty and job frequency can change the gain.
+
+## Earlier releases
 
 **Test Conditions**
 - CUDA Toolkit: `CUDA 12.8` (`-cudart static`, `sm_80`, `sm_86`, `sm_89`, `sm_90`, `sm_120` + `compute_80` PTX)
