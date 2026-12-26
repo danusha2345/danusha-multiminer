@@ -20,6 +20,8 @@
 
 Укажите алгоритм через `-a` — `quantus`, `noid`, `cfx` или `neb`. Для проверки без пула используйте `--gpu-selftest quantus`.
 
+Для майнинга **NEB** скачайте `neb-datasets.bin` из [релизов NEB](https://github.com/SilasEigen/neb/releases) и сохраните как `bin/neb-datasets.bin`.
+
 **Keryx (KRX)** требует отдельного [Keryx Miner](https://github.com/Keryx-Labs/keryx-miner/releases). Для него действуют условия комиссии внешнего майнера. Multi-Miner дополнительную комиссию не берёт. Проверьте конфигурацию перед запуском. Для подключения уберите `--dry-run`.
 
 ```bash

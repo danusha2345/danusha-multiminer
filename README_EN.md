@@ -20,6 +20,8 @@ Extract the entire archive. Replace `POOL_URL` with the pool URL including schem
 
 Set `-a` to `quantus`, `noid`, `cfx` or `neb`. Use `--gpu-selftest quantus` for an offline check.
 
+To mine **NEB**, download `neb-datasets.bin` from [NEB releases](https://github.com/SilasEigen/neb/releases) and save it as `bin/neb-datasets.bin`.
+
 **Keryx (KRX)** requires a separate [Keryx Miner](https://github.com/Keryx-Labs/keryx-miner/releases) installation. Its own fees apply. Multi-Miner adds no fee. Check the configuration first, then remove `--dry-run` to connect.
 
 ```bash
