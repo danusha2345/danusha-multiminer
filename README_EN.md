@@ -1,10 +1,12 @@
-# danusha Multi-Miner 1.3.8
+# danusha Multi-Miner 1.3.9
 
 [Русский](README.md) · **English**
 
 NVIDIA GPU miner for Windows and Linux x64. Built-in algorithms include Quantus, NOID, Conflux and NEB. The developer fee is 1% of mining time.
 
 **Download** · [GitHub](https://github.com/danusha2345/danusha-multiminer/releases) · [GitLab](https://gitlab.com/pipecpriam/danusha-multiminer/-/releases)
+
+**New in 1.3.9** · Faster CPU checks for shares, NEB dataset validation and stricter GPU selection. Mining requires an initial `-a` even with `--profit-switch`.
 
 ## Quick start
 
@@ -20,7 +22,7 @@ Extract the entire archive. Replace `POOL_URL` with the pool URL including schem
 
 Set `-a` to `quantus`, `noid`, `cfx` or `neb`. Use `--help` for a summary or `--gpu-selftest quantus` for an offline check.
 
-To mine **NEB**, download `neb-datasets.bin` from [NEB releases](https://github.com/SilasEigen/neb/releases) and save it as `bin/neb-datasets.bin`.
+To mine **NEB**, download `neb-datasets.bin` from [NEB releases](https://github.com/SilasEigen/neb/releases) and save it as `bin/neb-datasets.bin`. Check it with `./bin/algo-neb --check-dataset` or `bin\algo-neb.exe --check-dataset`. An absolute path in `DANUSHA_NEB_DATASET` overrides the default. If that path is invalid the worker stops.
 
 **Keryx (KRX)** requires a separate [Keryx Miner](https://github.com/Keryx-Labs/keryx-miner/releases) installation. Its own fees apply. Multi-Miner adds no fee. Replace `KRX_WALLET` with a mainnet Keryx wallet and enter the absolute executable path. Check the configuration first, then remove `--dry-run` to connect.
 
@@ -32,12 +34,12 @@ To mine **NEB**, download `neb-datasets.bin` from [NEB releases](https://github.
 
 - `--preset perf-watt` sets the desktop RTX 5090 core to 2100 MHz for CFX or 1650 MHz for the other built-in algorithms. CFX and NEB verify results in parallel with GPU work.
 - Use `--eff-tune --eff-tune-max-drop 3` to tune a single algorithm with a 3% speed loss limit.
-- Manual controls include `--cclk`, `--mclk`, `--coff`, `--moff` and `--pl`. Manual voltage control via `--vcore-target` is inactive in 1.3.8.
+- Manual controls include `--cclk`, `--mclk`, `--coff`, `--moff` and `--pl`. Manual voltage control via `--vcore-target` is inactive in 1.3.9.
 
-In local RTX 5090 tests at matched clocks, the preset improved efficiency by **5.8% for CFX** and **4.8% for NEB**. Board power increased. [Results and test conditions](BENCHMARKS.md)
+On a desktop RTX 5090, `perf-watt` improved CFX efficiency by 5.8% and NEB by 4.8% in local tests of 1.3.8 at fixed clocks. Board power increased. [Test conditions](BENCHMARKS.md) · [Interactive results](https://danusha2345.github.io/danusha-pearl-miner/#benchmarks)
 
 <details>
-<summary><strong>All command-line options and limitations in 1.3.8</strong></summary>
+<summary><strong>All command-line options and limitations in 1.3.9</strong></summary>
 
 Short and long forms are equivalent. These tables cover launcher options, including those omitted from `--help`.
 
@@ -58,13 +60,21 @@ On Linux use `./danusha-multiminer` with the same options.
 |---|---|
 | `-h`, `--help` | Show the built-in help |
 | `-V`, `--version` | Show launcher version |
-| `--list-algos` | List known algorithms. Version 1.3.8 also lists Pearl, Tari and Ergo, although their workers are absent from both archives |
+| `--list-algos` | List installed worker files. Run a self-test to check GPU compatibility |
 | `--list-devices` | List detected GPUs for the selected backend |
-| `--dry-run` | Check the normal mining plan or external Keryx arguments and paths. Tests can still run with this flag |
+| `--dry-run` | Preview the plan. No mining, GPU reset, benchmark or self-test is started. Keryx checks arguments and paths |
 | `--gpu-selftest ALGO` | Run an offline worker check. Can load the GPU. Keryx checks only the inner PoM v5 witness or runs a simulator |
 | `--bench ALGO` | Benchmark a worker via IPC |
-| `--gpu-bench` | Benchmark CUDA. Specify the algorithm with `--bench` or `-a` |
+| `--gpu-bench` | Benchmark CUDA. Specify the algorithm with `--bench` or `-a`. On Linux, clock controls for a standalone test require one dedicated CUDA GPU. |
 | `--duration SEC` | Benchmark length, default 15 s, minimum 1 s |
+
+**Linux CUDA benchmark.** Example for one idle GPU at stock settings.
+
+```bash
+./danusha-multiminer --gpu-bench -a quantus -d 0 --duration 30 --cclk 1500
+```
+
+Use single values for `--cclk` (300–3600 MHz), `--mclk` (405–20000 MHz) and `--coff` (−500 to +2000 MHz). These are parser limits. Check hardware support first. Do not mix with other manual controls. Requested clock locks return to driver defaults, and the previous P0 offset is restored. To inspect the loaded CFX CUDA library, run `./bin/algo-cfx --cuda-build`.
 
 ### Algorithm and devices
 
@@ -87,7 +97,7 @@ Clocks and offsets take one MHz value or a comma-separated list for multiple GPU
 | `--cclk MHz`, `--mclk MHz` | Lock the core and memory clocks respectively |
 | `--coff MHz`, `--moff MHz` | Set core and memory offsets respectively |
 | `--pl W` | Set the power limit |
-| `--power-save LEVEL` | Per-GPU level 0–3. Passed through the environment. The bundled 1.3.8 workers do not read this setting |
+| `--power-save LEVEL` | Per-GPU level 0–3. Passed through the environment. The bundled 1.3.9 workers do not read this setting |
 | `--force-low-mclk` | Bypass the profile's low memory clock restriction. May reduce speed or stability |
 | `--reset-gpus` | Restore stock clocks, power limits and fans. Affects all cards on the selected backend unless devices are specified |
 
@@ -114,7 +124,7 @@ Clocks and offsets take one MHz value or a comma-separated list for multiple GPU
 | `--eff-tune-max-drop %` | Maximum allowed speed loss, default 3% |
 | `--uv-margin MHz` | Core offset margin during tuning, default 30 MHz |
 | `--save-profile FILE` | Save verified tuning results to this path |
-| `--profit-switch` | Switch algorithms automatically based on profitability |
+| `--profit-switch` | Switch by profitability. Set the starting algorithm with `-a` |
 | `--profit-quotes-file FILE` | JSON array of `ProfitQuote` entries |
 | `--profit-min-gain %` | Minimum gain required to switch, default 5% |
 | `--profit-min-dwell SEC` | Minimum time between switches, default 600 s |
@@ -158,9 +168,9 @@ Pool mining requires `-a krx`, `-o`, `-u` and `--keryx-miner`. Optional flags ar
 
 ### Inactive and legacy options
 
-In normal mining mode 1.3.8 accepts voltage and Fabric settings without applying them to hardware. Automatic tuning with `--eff-tune` runs separately.
+In normal mining mode 1.3.9 accepts voltage and Fabric settings without applying them to hardware. Automatic tuning with `--eff-tune` runs separately.
 
-| Option | Limitation in 1.3.8 |
+| Option | Limitation in 1.3.9 |
 |---|---|
 | `--vcore-target mV` | Core voltage target. Manual control is inactive |
 | `--override-voltage-cap` | Remove the software floor during voltage parsing. Does not change the actual voltage |

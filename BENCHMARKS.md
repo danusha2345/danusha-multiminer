@@ -1,5 +1,11 @@
 # danusha Multi-Miner benchmarks
 
+## December 26 · RTX 3090, 4090 and 5070 Ti
+
+[Interactive measurements](https://danusha2345.github.io/danusha-pearl-miner/#benchmarks) · [GitHub releases](https://github.com/danusha2345/danusha-multiminer/releases) · [GitLab releases](https://gitlab.com/pipecpriam/danusha-multiminer/-/releases)
+
+The latest development tests cover CFX, Quantus, NEB, NOID and the Keryx walk benchmark. Experimental CUDA builds are labeled separately. They do not predict the speed of the default 1.3.9 binaries. The direct comparisons used a local Stratum fixture with CPU replay. Actual pool results depend on the workload, clocks, voltage curve, power limit and cooling.
+
 ## 1.3.8 · Desktop RTX 5090
 
 Local Stratum, Ubuntu 22.04, driver 580.95.05, 13,801 MHz memory. The same build ran with `--preset perf-watt` and with its worker optimizations disabled at matching clocks. Board power excludes the host CPU. Rates come from unique submissions before fees.
