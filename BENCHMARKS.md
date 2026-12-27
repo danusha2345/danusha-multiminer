@@ -1,10 +1,16 @@
 # danusha Multi-Miner benchmarks
 
+## December 27 · RTX 3090 pool checks
+
+On Suprnova, the NOID release candidate submitted 73 shares across eight jobs in 154 seconds. All 73 were accepted. The worker reported a median 47.99 MH/s at 1455/810 MHz with a +90 MHz core offset. Average board power under load was 151 W. We used 640 threads and blocking waits. An earlier build had six rejects after a job change. This short run does not establish a long-term rejection rate.
+
+In separate offline tests on two cards, 640 threads improved speed by about 3.7% over 512 at 1455 and 1500 MHz with memory at 810 MHz. Efficiency changed by less than 0.4%. The default stays unchanged.
+
 ## December 26 · RTX 3090, 4090 and 5070 Ti
 
 [Interactive measurements](https://danusha2345.github.io/danusha-pearl-miner/#benchmarks) · [GitHub releases](https://github.com/danusha2345/danusha-multiminer/releases) · [GitLab releases](https://gitlab.com/pipecpriam/danusha-multiminer/-/releases)
 
-The latest development tests cover CFX, Quantus, NEB, NOID and the Keryx walk benchmark. Experimental CUDA builds are labeled separately. They do not predict the speed of the default 1.3.9 binaries. The direct comparisons used a local Stratum fixture with CPU replay. Actual pool results depend on the workload, clocks, voltage curve, power limit and cooling.
+These development tests cover CFX, Quantus, NEB, NOID and the Keryx walk benchmark. Experimental CUDA builds are labeled separately. They do not predict the speed of the default 1.3.9 binaries. The direct comparisons used a local Stratum fixture with CPU replay. Actual pool results depend on the workload, clocks, voltage curve, power limit and cooling.
 
 ## 1.3.8 · Desktop RTX 5090
 

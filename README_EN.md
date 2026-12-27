@@ -1,4 +1,4 @@
-# danusha Multi-Miner 1.3.9
+# danusha Multi-Miner 1.3.10
 
 [Русский](README.md) · **English**
 
@@ -6,9 +6,9 @@ NVIDIA GPU miner for Windows and Linux x64. Built-in algorithms include Quantus,
 
 **Download** · [GitHub](https://github.com/danusha2345/danusha-multiminer/releases) · [GitLab](https://gitlab.com/pipecpriam/danusha-multiminer/-/releases)
 
-**New in 1.3.9** · Faster CPU checks for shares, NEB dataset validation and stricter GPU selection. Mining requires an initial `-a` even with `--profit-switch`.
+**New in 1.3.10** · Fixed NOID job changes, Quantus job updates and CFX share reporting on Kryptex. Select the initial algorithm with `-a`, including when using `--profit-switch`.
 
-The revised 1.3.9 build rejects malformed benchmark and reset options. If you have the first build, download the archive again and verify it against the updated `SHA256SUMS.txt`.
+Verify the archive against `SHA256SUMS.txt` before extracting it.
 
 ## Quick start
 
@@ -34,14 +34,16 @@ To mine **NEB**, download `neb-datasets.bin` from [NEB releases](https://github.
 
 ## Tuning
 
+- On RTX 3090, try `NOID_CLMAD_THREADS=640` for NOID. Set it before launch and unset it to restore automatic selection. In our tests speed rose 3.7% while efficiency changed by less than 0.4%. Test `NOID_BLOCKING_WAIT=1` separately.
+- Set `DANUSHA_POOL_DIAG=1` to match pool submissions and replies by session and request ID. Keep raw logs private.
 - `--preset perf-watt` sets the desktop RTX 5090 core to 2100 MHz for CFX or 1650 MHz for the other built-in algorithms. CFX and NEB verify results in parallel with GPU work.
 - Use `--eff-tune --eff-tune-max-drop 3` to tune a single algorithm with a 3% speed loss limit.
-- Manual controls include `--cclk`, `--mclk`, `--coff`, `--moff` and `--pl`. Manual voltage control via `--vcore-target` is inactive in 1.3.9.
+- Manual controls include `--cclk`, `--mclk`, `--coff`, `--moff` and `--pl`. Manual voltage control via `--vcore-target` is inactive in 1.3.10.
 
 On a desktop RTX 5090, `perf-watt` improved CFX efficiency by 5.8% and NEB by 4.8% in local tests of 1.3.8 at fixed clocks. Board power increased. [Test conditions](BENCHMARKS.md) · [Interactive results](https://danusha2345.github.io/danusha-pearl-miner/#benchmarks)
 
 <details>
-<summary><strong>All command-line options and limitations in 1.3.9</strong></summary>
+<summary><strong>All command-line options and limitations in 1.3.10</strong></summary>
 
 Short and long forms are equivalent. These tables cover launcher options, including those omitted from `--help`.
 
@@ -99,7 +101,7 @@ Clocks and offsets take one MHz value or a comma-separated list for multiple GPU
 | `--cclk MHz`, `--mclk MHz` | Lock the core and memory clocks respectively |
 | `--coff MHz`, `--moff MHz` | Set core and memory offsets respectively |
 | `--pl W` | Set the power limit |
-| `--power-save LEVEL` | Per-GPU level 0–3. Passed through the environment. The bundled 1.3.9 workers do not read this setting |
+| `--power-save LEVEL` | Per-GPU level 0–3. Passed through the environment. The bundled 1.3.10 workers do not read this setting |
 | `--force-low-mclk` | Bypass the profile's low memory clock restriction. May reduce speed or stability |
 | `--reset-gpus` | To restore stock settings, select a GPU with `-d 0` or all GPUs with `-d all`. Check the selection with `--dry-run` first. An incomplete reset returns an error. |
 
@@ -170,9 +172,9 @@ Pool mining requires `-a krx`, `-o`, `-u` and `--keryx-miner`. Optional flags ar
 
 ### Inactive and legacy options
 
-In normal mining mode 1.3.9 accepts voltage and Fabric settings without applying them to hardware. Automatic tuning with `--eff-tune` runs separately.
+In normal mining mode 1.3.10 accepts voltage and Fabric settings without applying them to hardware. Automatic tuning with `--eff-tune` runs separately.
 
-| Option | Limitation in 1.3.9 |
+| Option | Limitation in 1.3.10 |
 |---|---|
 | `--vcore-target mV` | Core voltage target. Manual control is inactive |
 | `--override-voltage-cap` | Remove the software floor during voltage parsing. Does not change the actual voltage |
