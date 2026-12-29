@@ -1,5 +1,20 @@
 # danusha Multi-Miner benchmarks
 
+## 1.3.13 · December 29 · RTX 3090 & AMD Radeon paired A–B–B–A checks
+
+Single RTX 3090 (GPU 0, NVML locked clocks, `PL 350 W`, core offset `+90 MHz`, max temp `63 °C`) and local AMD Radeon (`opencl:1002:gfx1036`).
+
+| Workload | Device / Clocks | 1.3.12 → 1.3.13 | Delta | Decision |
+|---|---|---:|---:|---|
+| Quantus OpenCL (`batch=8192`) | AMD Radeon `gfx1036` | 2.642 → **2.854 MH/s** | **+8.0%** | Default (`1024/1024`) |
+| NOID OpenCL (`batch=2048`) | AMD Radeon `gfx1036` | — → **78.93 KH/s** | NEW | Default (`512/512`, `28170`) |
+| Quantus CUDA (`62r/0s`) | RTX 3090 `1350/810` | 330.580 → **331.517 MH/s** | **+0.28%** | Default (`4096/4096`) |
+| Quantus CUDA `v2` (`16B spill`) | RTX 3090 `1350/810` | 331.414 → 325.038 MH/s | -1.92% | Opt-in (`FAST_V2=1`) |
+| NOID CUDA `LUT=3` (48 KB Split) | RTX 3090 `1350/810` | 39.188 → 35.706 MH/s | -8.88% | Opt-in (`NOID_LUT3=1`) |
+| CFX CUDA `ParAddr` (`0` spills) | RTX 3090 `1200/5001` | 106.989 → **108.067 MH/s** | **+1.01%** | Promoted (`sm_86`, 183.5 W) |
+| NEB CUDA (`__funnelshift` + D2H) | RTX 3090 `1350/5001` | 29.039 → **29.044 MH/s** | +0.02% | Default (`0` spills) |
+| Keryx CUDA `__dp4a` (legacy sim) | RTX 3090 `1350/5001` | 9.740 → **214.095 H/s** | **+2,098.1%** | Default (`47r/0 spill`) |
+
 ## 1.3.12 · December 29 · RTX 3090 paired A–B–B–A checks
 
 Single RTX 3090 (GPU 0, `PL 350 W`, core offset `+90 MHz`). Board power excludes host CPU.

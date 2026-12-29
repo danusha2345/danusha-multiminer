@@ -1,4 +1,4 @@
-# danusha Multi-Miner 1.3.12
+# danusha Multi-Miner 1.3.13
 
 [Русский](README.md) · **English**
 
@@ -6,11 +6,13 @@ NVIDIA GPU miner for Windows and Linux x64. Built-in algorithms include Quantus,
 
 **Download** · [GitHub](https://github.com/danusha2345/danusha-multiminer/releases) · [GitLab](https://gitlab.com/pipecpriam/danusha-multiminer/-/releases)
 
-**New in 1.3.12:**
-- **NEB:** eliminated stack spills in `neb2_linear_mma_i4_kernel` (`63` regs, `0` spills; RTX 3090 `1350/5001 +90`: **+0.56% speed / +1.35% efficiency** on `--trained-sim`, **+0.50% / +0.54%** on `dense`). Added `DANUSHA_NEB_SPARSE_NO_APW=1` and configurable D3 budget (`DANUSHA_NEB_D3_MAX_MB`, `DANUSHA_NEB_D3_RESERVE_MB`, `DANUSHA_NEB_D3_MAX_ACTIVE_PCT`) with OOM step-down.
-- **CFX:** single-fatbin runtime switches `DANUSHA_CFX_DAG8=auto|0|1` and `DANUSHA_CFX_DAG_POLICY=auto|ldcs|ldg|no_alloc|l2_first`, pinned header staging (skipping unused `d_x_pows` on `EVAL_TC`), and pinned result readback.
-- **NOID:** always-pinned 2-slot context, unified `DANUSHA_GPU_BLOCKING_WAIT=1`, new `noid_gpu_ctx_pipe` C-ABI and opt-in `DANUSHA_NOID_PIPELINE=1`.
-- **Quantus:** pinned D2H + `DANUSHA_GPU_BLOCKING_WAIT=1` in default mining loop, opt-in `DANUSHA_QUANTUS_INT_ILP=1` (base `62r` kernel remains default), `z0-pool/1` nonce-prefix clamping, and dynamic Intel Arc OpenCL backend support.
+**New in 1.3.13:**
+- **CFX:** pipelined parallel lane address generation `ParAddr` (`DANUSHA_CFX_PAR_ADDR=auto|0|1`, `0` spills, `121–128` regs); RTX 3090 (`1200/5001 +90`, A–B–B–A): `106.989` → **`108.067 MH/s` (`+1.01%`)**, peak power `186` → `183.5 W` — enabled by default on `sm_86`.
+- **Quantus:** CUDA `mul64_add_two64_red_fast` (`62r / 0 spills`, RTX 3090 `1350/810 +90`: `330.580` → **`331.517 MH/s`, `+0.28%`**); upgraded OpenCL backend for Intel Arc and AMD Radeon (`opencl:1002:gfx1036`, `batch=8192`: `2.642` → **`2.854 MH/s`, `+8.0%`**, `1024/1024` bit-exact). Experimental `DANUSHA_QUANTUS_FAST_V2=1` stays opt-in (`-1.92%`).
+- **NOID:** new zero-SDK OpenCL backend (`--backend opencl` / `DANUSHA_NOID_BACKEND=opencl`, including live IPC, pure 32-bit SWAR4 Tower `GF(2^128)`, `512/512` bit-exact and `GENESIS_NONCE=28170` on AMD Radeon `gfx1036`, `78.93 KH/s`); opt-in CUDA 48 KB Split-Pipe `DANUSHA_NOID_LUT3=1` (`2 CTAs/SM`, `64r/0s`; `LUT=1` stays default on RTX 3090: `39.188` vs `35.706 MH/s`).
+- **NEB:** `__funnelshift_l/r`, `ev_done` (`DANUSHA_GPU_BLOCKING_WAIT=1`), and coalesced pinned D2H readback (`29.039` → **`29.044 MH/s`, `+0.02%`**, `0` spills).
+- **Keryx (legacy simulator):** `__dp4a` + transposed `smem_panel` (`73,856 B` dynamic SMEM, `47r/0 spill`): RTX 3090 `9.740` → **`214.095 H/s` (`+2,098.1%`, 22.0×)**.
+- **OpenCL routing:** added `AMD (0x1002)` alongside `Intel (0x8086)` in `gpu-control` and `orchestrator`.
 
 Verify the archive against `SHA256SUMS.txt` before extracting it.
 
@@ -42,12 +44,12 @@ To mine **NEB**, download `neb-datasets.bin` from [NEB releases](https://github.
 - Set `DANUSHA_POOL_DIAG=1` to match pool submissions and replies by session and request ID. Keep raw logs private.
 - `--preset perf-watt` sets the desktop RTX 5090 core to 2100 MHz for CFX or 1650 MHz for the other built-in algorithms. CFX and NEB verify results in parallel with GPU work.
 - Use `--eff-tune --eff-tune-max-drop 3` to tune a single algorithm with a 3% speed loss limit.
-- Manual controls include `--cclk`, `--mclk`, `--coff`, `--moff` and `--pl`. Manual voltage control via `--vcore-target` is inactive in 1.3.12.
+- Manual controls include `--cclk`, `--mclk`, `--coff`, `--moff` and `--pl`. Manual voltage control via `--vcore-target` is inactive in 1.3.13.
 
 On a desktop RTX 5090, `perf-watt` improved CFX efficiency by 5.8% and NEB by 4.8% in local tests of 1.3.8 at fixed clocks. Board power increased. [Test conditions](BENCHMARKS.md) · [Interactive results](https://danusha2345.github.io/danusha-pearl-miner/#benchmarks)
 
 <details>
-<summary><strong>All command-line options and limitations in 1.3.12</strong></summary>
+<summary><strong>All command-line options and limitations in 1.3.13</strong></summary>
 
 Short and long forms are equivalent. These tables cover launcher options, including those omitted from `--help`.
 

@@ -1,4 +1,4 @@
-# danusha Multi-Miner 1.3.12
+# danusha Multi-Miner 1.3.13
 
 **Русский** · [English](README_EN.md)
 
@@ -6,11 +6,13 @@
 
 **Скачать** · [GitHub](https://github.com/danusha2345/danusha-multiminer/releases) · [GitLab](https://gitlab.com/pipecpriam/danusha-multiminer/-/releases)
 
-**В 1.3.12:**
-- **NEB:** убраны стековые spill'ы в `neb2_linear_mma_i4_kernel` (`63` регистра, `0` spill; на RTX 3090 `1350/5001 +90` **+0,56% скорости / +1,35% КПД** на `--trained-sim` и **+0,50% / +0,54%** на `dense`). Добавлены `DANUSHA_NEB_SPARSE_NO_APW=1` и управляемый бюджет D3 (`DANUSHA_NEB_D3_MAX_MB`, `DANUSHA_NEB_D3_RESERVE_MB`, `DANUSHA_NEB_D3_MAX_ACTIVE_PCT`) с пошаговым откатом при OOM.
-- **CFX:** единый fatbin с runtime-переключением `DANUSHA_CFX_DAG8=auto|0|1` и `DANUSHA_CFX_DAG_POLICY=auto|ldcs|ldg|no_alloc|l2_first`, pinned-загрузка заголовка с пропуском неиспользуемого `d_x_pows` на `EVAL_TC`, pinned-чтение результатов.
-- **NOID:** всегда pinned 2-слотовый контекст, единый флаг `DANUSHA_GPU_BLOCKING_WAIT=1`, новый C-ABI `noid_gpu_ctx_pipe` и опциональный конвейер `DANUSHA_NOID_PIPELINE=1`.
-- **Quantus:** pinned D2H + `DANUSHA_GPU_BLOCKING_WAIT=1` в основном цикле, опциональный `DANUSHA_QUANTUS_INT_ILP=1` (по умолчанию остаётся более быстрое ядро `62r`), поддержка `z0-pool/1` (префикс nonce) и динамический OpenCL-бэкенд для Intel Arc (исходники).
+**В 1.3.13:**
+- **CFX:** параллельная конвейерная генерация адресов `ParAddr` (`DANUSHA_CFX_PAR_ADDR=auto|0|1`, `0` spill, `121–128` рег.); на RTX 3090 (`1200/5001 +90`, A–B–B–A) `106,989` → **`108,067 MH/s` (`+1,01%`)**, пиковая мощность `186` → `183,5 Вт` — включено по умолчанию для `sm_86`.
+- **Quantus:** CUDA `mul64_add_two64_red_fast` (`62r / 0 spills`, RTX 3090 `1350/810 +90`: `330,580` → **`331,517 MH/s`, `+0,28%`**); ускоренный OpenCL-бэкенд для Intel Arc и AMD Radeon (`opencl:1002:gfx1036`, `batch=8192`: `2,642` → **`2,854 MH/s`, `+8,0%`**, `1024/1024` bit-exact). Экспериментальный `DANUSHA_QUANTUS_FAST_V2=1` оставлен opt-in (`-1,92%`).
+- **NOID:** новый OpenCL-бэкенд (`--backend opencl` / `DANUSHA_NOID_BACKEND=opencl`, включая live IPC, чистый 32-битный SWAR4 Tower `GF(2^128)`, `512/512` bit-exact и `GENESIS_NONCE=28170` на AMD Radeon `gfx1036`, `78,93 KH/s`); опциональный CUDA 48 KB Split-Pipe `DANUSHA_NOID_LUT3=1` (`2 CTAs/SM`, `64r/0s`, на RTX 3090 `LUT=1` быстрее: `39,188` vs `35,706 MH/s`).
+- **NEB:** `__funnelshift_l/r`, `ev_done` (`DANUSHA_GPU_BLOCKING_WAIT=1`) и объединённое pinned D2H-чтение результатов (`29,039` → **`29,044 MH/s`, `+0,02%`**, `0` spills).
+- **Keryx (legacy simulator):** ядро `__dp4a` + транспонированная `smem_panel` (`73 856 B` dynamic SMEM, `47r/0 spill`): на RTX 3090 `9,740` → **`214,095 H/s` (`+2 098,1%`, 22,0×)**.
+- **OpenCL-маршрутизация:** поддержка `AMD (0x1002)` и `Intel (0x8086)` в `gpu-control` и `orchestrator`.
 
 Перед распаковкой сверьте архив с `SHA256SUMS.txt`.
 
@@ -42,12 +44,12 @@
 - Для диагностики задайте `DANUSHA_POOL_DIAG=1`. Сопоставляйте отправки и ответы пула по номеру сессии и запроса. Не публикуйте исходные журналы.
 - `--preset perf-watt` для настольной RTX 5090 задаёт 2100 МГц для CFX и 1650 МГц для остальных встроенных алгоритмов. В CFX и NEB проверка результатов идёт параллельно с вычислениями.
 - Для автоподбора на одном алгоритме используйте `--eff-tune --eff-tune-max-drop 3`. Допустимая потеря скорости составляет 3%.
-- Для ручной настройки используйте `--cclk`, `--mclk`, `--coff`, `--moff` и `--pl`. В 1.3.12 ручная установка напряжения через `--vcore-target` не действует.
+- Для ручной настройки используйте `--cclk`, `--mclk`, `--coff`, `--moff` и `--pl`. В 1.3.13 ручная установка напряжения через `--vcore-target` не действует.
 
 На настольной RTX 5090 при одинаковых частотах `perf-watt` в тестах 1.3.8 повысил КПД CFX на 5,8%, NEB на 4,8%. Мощность выросла. [Условия](BENCHMARKS.md) · [Интерактивные замеры](https://danusha2345.github.io/danusha-pearl-miner/#benchmarks)
 
 <details>
-<summary><strong>Все параметры командной строки и ограничения версии 1.3.12</strong></summary>
+<summary><strong>Все параметры командной строки и ограничения версии 1.3.13</strong></summary>
 
 Короткие и длинные формы равнозначны. В таблицах собраны параметры лаунчера, включая те, которые отсутствуют в `--help`.
 
