@@ -1,4 +1,4 @@
-# danusha Multi-Miner 1.3.11
+# danusha Multi-Miner 1.3.12
 
 [Русский](README.md) · **English**
 
@@ -6,7 +6,11 @@ NVIDIA GPU miner for Windows and Linux x64. Built-in algorithms include Quantus,
 
 **Download** · [GitHub](https://github.com/danusha2345/danusha-multiminer/releases) · [GitLab](https://gitlab.com/pipecpriam/danusha-multiminer/-/releases)
 
-**New in 1.3.11** · Enabled paired-step DAG8 by default for CFX on SM86 (RTX 30xx: +3.5% at 1200/5001 MHz and +2.5% at 1350/5001 MHz on full DAG 311), fixed Quantus login retry after a rejected subscribe closes the relay, and reduced orchestrator job-switch overhead. Select the initial algorithm with `-a`, including when using `--profit-switch`.
+**New in 1.3.12:**
+- **NEB:** eliminated stack spills in `neb2_linear_mma_i4_kernel` (`63` regs, `0` spills; RTX 3090 `1350/5001 +90`: **+0.56% speed / +1.35% efficiency** on `--trained-sim`, **+0.50% / +0.54%** on `dense`). Added `DANUSHA_NEB_SPARSE_NO_APW=1` and configurable D3 budget (`DANUSHA_NEB_D3_MAX_MB`, `DANUSHA_NEB_D3_RESERVE_MB`, `DANUSHA_NEB_D3_MAX_ACTIVE_PCT`) with OOM step-down.
+- **CFX:** single-fatbin runtime switches `DANUSHA_CFX_DAG8=auto|0|1` and `DANUSHA_CFX_DAG_POLICY=auto|ldcs|ldg|no_alloc|l2_first`, pinned header staging (skipping unused `d_x_pows` on `EVAL_TC`), and pinned result readback.
+- **NOID:** always-pinned 2-slot context, unified `DANUSHA_GPU_BLOCKING_WAIT=1`, new `noid_gpu_ctx_pipe` C-ABI and opt-in `DANUSHA_NOID_PIPELINE=1`.
+- **Quantus:** pinned D2H + `DANUSHA_GPU_BLOCKING_WAIT=1` in default mining loop, opt-in `DANUSHA_QUANTUS_INT_ILP=1` (base `62r` kernel remains default), `z0-pool/1` nonce-prefix clamping, and dynamic Intel Arc OpenCL backend support.
 
 Verify the archive against `SHA256SUMS.txt` before extracting it.
 
@@ -38,12 +42,12 @@ To mine **NEB**, download `neb-datasets.bin` from [NEB releases](https://github.
 - Set `DANUSHA_POOL_DIAG=1` to match pool submissions and replies by session and request ID. Keep raw logs private.
 - `--preset perf-watt` sets the desktop RTX 5090 core to 2100 MHz for CFX or 1650 MHz for the other built-in algorithms. CFX and NEB verify results in parallel with GPU work.
 - Use `--eff-tune --eff-tune-max-drop 3` to tune a single algorithm with a 3% speed loss limit.
-- Manual controls include `--cclk`, `--mclk`, `--coff`, `--moff` and `--pl`. Manual voltage control via `--vcore-target` is inactive in 1.3.11.
+- Manual controls include `--cclk`, `--mclk`, `--coff`, `--moff` and `--pl`. Manual voltage control via `--vcore-target` is inactive in 1.3.12.
 
 On a desktop RTX 5090, `perf-watt` improved CFX efficiency by 5.8% and NEB by 4.8% in local tests of 1.3.8 at fixed clocks. Board power increased. [Test conditions](BENCHMARKS.md) · [Interactive results](https://danusha2345.github.io/danusha-pearl-miner/#benchmarks)
 
 <details>
-<summary><strong>All command-line options and limitations in 1.3.11</strong></summary>
+<summary><strong>All command-line options and limitations in 1.3.12</strong></summary>
 
 Short and long forms are equivalent. These tables cover launcher options, including those omitted from `--help`.
 
@@ -101,7 +105,7 @@ Clocks and offsets take one MHz value or a comma-separated list for multiple GPU
 | `--cclk MHz`, `--mclk MHz` | Lock the core and memory clocks respectively |
 | `--coff MHz`, `--moff MHz` | Set core and memory offsets respectively |
 | `--pl W` | Set the power limit |
-| `--power-save LEVEL` | Per-GPU level 0–3. Passed through the environment. The bundled 1.3.11 workers do not read this setting |
+| `--power-save LEVEL` | Per-GPU level 0–3. Passed through the environment. The bundled 1.3.12 workers do not read this setting |
 | `--force-low-mclk` | Bypass the profile's low memory clock restriction. May reduce speed or stability |
 | `--reset-gpus` | To restore stock settings, select a GPU with `-d 0` or all GPUs with `-d all`. Check the selection with `--dry-run` first. An incomplete reset returns an error. |
 
@@ -172,9 +176,9 @@ Pool mining requires `-a krx`, `-o`, `-u` and `--keryx-miner`. Optional flags ar
 
 ### Inactive and legacy options
 
-In normal mining mode 1.3.11 accepts voltage and Fabric settings without applying them to hardware. Automatic tuning with `--eff-tune` runs separately.
+In normal mining mode 1.3.12 accepts voltage and Fabric settings without applying them to hardware. Automatic tuning with `--eff-tune` runs separately.
 
-| Option | Limitation in 1.3.11 |
+| Option | Limitation in 1.3.12 |
 |---|---|
 | `--vcore-target mV` | Core voltage target. Manual control is inactive |
 | `--override-voltage-cap` | Remove the software floor during voltage parsing. Does not change the actual voltage |

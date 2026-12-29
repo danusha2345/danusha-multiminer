@@ -1,5 +1,18 @@
 # danusha Multi-Miner benchmarks
 
+## 1.3.12 · December 29 · RTX 3090 paired A–B–B–A checks
+
+Single RTX 3090 (GPU 0, `PL 350 W`, core offset `+90 MHz`). Board power excludes host CPU.
+
+| Workload | Clocks (MHz) | 1.3.11 → 1.3.12 | Watts | Eff (MH/J) | Delta |
+|---|---|---:|---:|---:|---|
+| NEB `--trained-sim` | 1350 / 5001 | 78.38 → **78.82 MH/s** | 169.6 → 168.3 | 0.4621 → **0.4683** | **+0.56% / +1.35% eff** |
+| NEB `dense` | 1350 / 5001 | 28.71 → **28.85 MH/s** | 188.4 → 188.3 | 0.1524 → **0.1532** | **+0.50% / +0.54% eff** |
+| Quantus `base` vs `INT_ILP=1` | 1350 / 810 | **330.59** vs 328.28 MH/s | 139.7 vs 140.8 | **2.3667** vs 2.3314 | keep `base` default |
+| CFX full DAG 311 (`DAG8/ldcs`) | 1200 / 5001 | 54.51 MH/s (`no_alloc` 54.53, `l2_first` 54.52) | 191.2 | 0.2851 | zero runtime-dispatch overhead |
+
+All 11 hardware selftests (including `DANUSHA_NOID_PIPELINE=1` IPC genesis check, `DANUSHA_QUANTUS_INT_ILP=1`, `DANUSHA_NEB_SPARSE_NO_APW=1`, and CFX runtime cache policies) passed bit-exactly.
+
 ## December 27 · RTX 3090 pool checks
 
 On Suprnova, the NOID release candidate submitted 73 shares across eight jobs in 154 seconds. All 73 were accepted. The worker reported a median 47.99 MH/s at 1455/810 MHz with a +90 MHz core offset. Average board power under load was 151 W. We used 640 threads and blocking waits. An earlier build had six rejects after a job change. This short run does not establish a long-term rejection rate.
