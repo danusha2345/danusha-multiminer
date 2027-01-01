@@ -1,5 +1,14 @@
 # danusha Multi-Miner benchmarks
 
+## 1.3.14 · January 2 · RTX 3090 Quantus `v59b_ns` paired A–B–B–A checks
+
+Single RTX 3090 (GPU 0, NVML locked clocks `1350/810 MHz`, `PL 350 W`, core offset `+90 MHz`).
+
+| Workload | 1.3.13 → 1.3.14 | Watts | Eff (MH/J) | Delta |
+|---|---:|---:|---:|---:|
+| Quantus CUDA `v59b_seq` (`DANUSHA_QUANTUS_NO_NS=1`) | 331.49 → 436.47 MH/s | 150.69 W | 2.896 | +31.67% |
+| **Quantus CUDA `v59b_ns` (default `sm_86`/`sm_89`)** | **331.49 → 450.60 MH/s** | **152.19 W** | **2.961–3.037** | **+35.93%** |
+
 ## 1.3.13 · December 29 · RTX 3090 & AMD Radeon paired A–B–B–A checks
 
 Single RTX 3090 (GPU 0, NVML locked clocks, `PL 350 W`, core offset `+90 MHz`, max temp `63 °C`) and local AMD Radeon (`opencl:1002:gfx1036`).

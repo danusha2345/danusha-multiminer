@@ -1,4 +1,4 @@
-# danusha Multi-Miner 1.3.13
+# danusha Multi-Miner 1.3.14
 
 **Русский** · [English](README_EN.md)
 
@@ -6,13 +6,9 @@
 
 **Скачать** · [GitHub](https://github.com/danusha2345/danusha-multiminer/releases) · [GitLab](https://gitlab.com/pipecpriam/danusha-multiminer/-/releases)
 
-**В 1.3.13:**
-- **CFX:** параллельная конвейерная генерация адресов `ParAddr` (`DANUSHA_CFX_PAR_ADDR=auto|0|1`, `0` spill, `121–128` рег.); на RTX 3090 (`1200/5001 +90`, A–B–B–A) `106,989` → **`108,067 MH/s` (`+1,01%`)**, пиковая мощность `186` → `183,5 Вт` — включено по умолчанию для `sm_86`.
-- **Quantus:** CUDA `mul64_add_two64_red_fast` (`62r / 0 spills`, RTX 3090 `1350/810 +90`: `330,580` → **`331,517 MH/s`, `+0,28%`**); ускоренный OpenCL-бэкенд для Intel Arc и AMD Radeon (`opencl:1002:gfx1036`, `batch=8192`: `2,642` → **`2,854 MH/s`, `+8,0%`**, `1024/1024` bit-exact). Экспериментальный `DANUSHA_QUANTUS_FAST_V2=1` оставлен opt-in (`-1,92%`).
-- **NOID:** новый OpenCL-бэкенд (`--backend opencl` / `DANUSHA_NOID_BACKEND=opencl`, включая live IPC, чистый 32-битный SWAR4 Tower `GF(2^128)`, `512/512` bit-exact и `GENESIS_NONCE=28170` на AMD Radeon `gfx1036`, `78,93 KH/s`); опциональный CUDA 48 KB Split-Pipe `DANUSHA_NOID_LUT3=1` (`2 CTAs/SM`, `64r/0s`, на RTX 3090 `LUT=1` быстрее: `39,188` vs `35,706 MH/s`).
-- **NEB:** `__funnelshift_l/r`, `ev_done` (`DANUSHA_GPU_BLOCKING_WAIT=1`) и объединённое pinned D2H-чтение результатов (`29,039` → **`29,044 MH/s`, `+0,02%`**, `0` spills).
-- **Keryx (legacy simulator):** ядро `__dp4a` + транспонированная `smem_panel` (`73 856 B` dynamic SMEM, `47r/0 spill`): на RTX 3090 `9,740` → **`214,095 H/s` (`+2 098,1%`, 22,0×)**.
-- **OpenCL-маршрутизация:** поддержка `AMD (0x1002)` и `Intel (0x8086)` в `gpu-control` и `orchestrator`.
+**В 1.3.14:**
+- **Quantus (QTC / `sm_86` & `sm_89`):** встроенные ручные SASS-ядра `v59b_seq_y2` и 2D Nullspace Round-0 Skip (`v59b_ns_y2`, `NullspaceJobPlan`, откат `DANUSHA_QUANTUS_NO_NS=1`). На RTX 3090 (`1350/810 +90`, парный A–B–B–A): `331,49` → `436,47 MH/s` (`v59b_seq`, `+31,67%`) → **`450,60 MH/s @ 152,19 Вт` (`v59b_ns`, `2,96–3,04 MH/Дж`, `+35,93%`)**.
+- **Защитные правки (Lean 4.37.1, 87 теорем, `leanchecker` PASS):** в C ABI `quantus_gpu_ctx_mine_ns` добавлена проверка `1 ≤ n_x ≤ 16_777_216` и `tx_off ≤ 16_777_216 - n_x`; в `RentalHandoffTracker::step` сложение cooldown переведено на `saturating_add`.
 
 Перед распаковкой сверьте архив с `SHA256SUMS.txt`.
 

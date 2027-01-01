@@ -1,4 +1,4 @@
-# danusha Multi-Miner 1.3.13
+# danusha Multi-Miner 1.3.14
 
 [Русский](README.md) · **English**
 
@@ -6,13 +6,9 @@ NVIDIA GPU miner for Windows and Linux x64. Built-in algorithms include Quantus,
 
 **Download** · [GitHub](https://github.com/danusha2345/danusha-multiminer/releases) · [GitLab](https://gitlab.com/pipecpriam/danusha-multiminer/-/releases)
 
-**New in 1.3.13:**
-- **CFX:** pipelined parallel lane address generation `ParAddr` (`DANUSHA_CFX_PAR_ADDR=auto|0|1`, `0` spills, `121–128` regs); RTX 3090 (`1200/5001 +90`, A–B–B–A): `106.989` → **`108.067 MH/s` (`+1.01%`)**, peak power `186` → `183.5 W` — enabled by default on `sm_86`.
-- **Quantus:** CUDA `mul64_add_two64_red_fast` (`62r / 0 spills`, RTX 3090 `1350/810 +90`: `330.580` → **`331.517 MH/s`, `+0.28%`**); upgraded OpenCL backend for Intel Arc and AMD Radeon (`opencl:1002:gfx1036`, `batch=8192`: `2.642` → **`2.854 MH/s`, `+8.0%`**, `1024/1024` bit-exact). Experimental `DANUSHA_QUANTUS_FAST_V2=1` stays opt-in (`-1.92%`).
-- **NOID:** new zero-SDK OpenCL backend (`--backend opencl` / `DANUSHA_NOID_BACKEND=opencl`, including live IPC, pure 32-bit SWAR4 Tower `GF(2^128)`, `512/512` bit-exact and `GENESIS_NONCE=28170` on AMD Radeon `gfx1036`, `78.93 KH/s`); opt-in CUDA 48 KB Split-Pipe `DANUSHA_NOID_LUT3=1` (`2 CTAs/SM`, `64r/0s`; `LUT=1` stays default on RTX 3090: `39.188` vs `35.706 MH/s`).
-- **NEB:** `__funnelshift_l/r`, `ev_done` (`DANUSHA_GPU_BLOCKING_WAIT=1`), and coalesced pinned D2H readback (`29.039` → **`29.044 MH/s`, `+0.02%`**, `0` spills).
-- **Keryx (legacy simulator):** `__dp4a` + transposed `smem_panel` (`73,856 B` dynamic SMEM, `47r/0 spill`): RTX 3090 `9.740` → **`214.095 H/s` (`+2,098.1%`, 22.0×)**.
-- **OpenCL routing:** added `AMD (0x1002)` alongside `Intel (0x8086)` in `gpu-control` and `orchestrator`.
+**New in 1.3.14:**
+- **Quantus (QTC / `sm_86` & `sm_89`):** embedded hand-tuned SASS kernels `v59b_seq_y2` and 2D Nullspace Round-0 Skip (`v59b_ns_y2`, `NullspaceJobPlan`, opt-out via `DANUSHA_QUANTUS_NO_NS=1`). On RTX 3090 (`1350/810 +90`, paired A–B–B–A): `331.49` → `436.47 MH/s` (`v59b_seq`, `+31.67%`) → **`450.60 MH/s @ 152.19 W` (`v59b_ns`, `2.96–3.04 MH/J`, `+35.93%`)**.
+- **Hardening fixes (Lean 4.37.1, 87 theorems, `leanchecker` PASS):** added `1 ≤ n_x ≤ 16,777,216` & `tx_off ≤ 16,777,216 - n_x` bounds guard in C ABI `quantus_gpu_ctx_mine_ns`; switched `RentalHandoffTracker::step` cooldown sum to `saturating_add`.
 
 Verify the archive against `SHA256SUMS.txt` before extracting it.
 
