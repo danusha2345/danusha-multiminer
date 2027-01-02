@@ -1,4 +1,4 @@
-# danusha Multi-Miner 1.3.15
+# danusha Multi-Miner 1.3.16
 
 **Русский** · [English](README_EN.md)
 
@@ -7,13 +7,10 @@
 **Скачать:** [GitHub Releases](https://github.com/danusha2345/danusha-multiminer/releases) · [GitLab Releases](https://gitlab.com/pipecpriam/danusha-multiminer/-/releases)  
 Перед распаковкой сверьте архив с `SHA256SUMS.txt`.
 
-## Что нового в 1.3.15
+## Что нового в 1.3.16
 
-- **Quantus (`v60b_ns`):** обновлённое SASS-ядро для `sm_86`/`sm_89` — на RTX 3090 (`1350/810 +90`, парный A–B–B–A): `452,29` → **`466,58 MH/s` (`+3,16%`)**.
-- **Исправление OC (`set_vf_lock` / `set_nvrm`):** подключены `NvapiVfCurveLock` и `NvrmXbarController` в оркестраторе — флаги `--vcore-target` (`--vcore-lock`), `--vf-lock-mv`, `--xbar-ratio` (`--fabric-ratio`) и `--fabric-min-mv` (`--fabric-min-voltage`) теперь применяются на GPU.
-- **Телеметрия пула и `/api/status`:** добавлены расчёт пулового хешрейта по принятым шарам, средняя/последняя задержка пула (ping, мс), периодическая сводка в консоли (15 с) и алиас `/api/status` в Web API.
-- **Кандидаты блоков Stratum:** при наличии `network_diff` / `block_target` / `nbits` фиксируются `block_candidates` и `blocks_found` в консоли и `/api/status`.
-- **Задержка разгона `--core-delay`:** отложенное применение частот/напряжения по каждой карте (`--core-delay 15` или `*,30,10s`) для стабильной инициализации CUDA/DAG.
+- **Quantus (`v61d_ns_r64`):** улучшенное планирование `sbox_12x` для `sm_86`/`sm_89` (`REG:64`, `STACK:0`, `2bank_conf=0,04%`, `IMADW_bc=0`) — на RTX 3090 (`1350/810 +90`, парный A–B–B–A, `--gpu-selftest quantus` PASS): `466,63` → **`467,58 MH/s @ 155,97 Вт` (`2,998 MH/Дж`, `+0,20%` к 1.3.15 / `+3,38%` к 1.3.14)**.
+- Включены все улучшения `1.3.15`: исправление `set_vf_lock`/`set_nvrm`, пуловый хешрейт + задержка пула + `/api/status`, отчёты по кандидатам блоков Stratum и по-GPU `--core-delay`.
 
 ## Быстрый старт
 

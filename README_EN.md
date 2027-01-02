@@ -1,4 +1,4 @@
-# danusha Multi-Miner 1.3.15
+# danusha Multi-Miner 1.3.16
 
 [Русский](README.md) · **English**
 
@@ -7,13 +7,10 @@ NVIDIA GPU miner for Windows and Linux x64. Built-in algorithms: Quantus, NOID, 
 **Download:** [GitHub Releases](https://github.com/danusha2345/danusha-multiminer/releases) · [GitLab Releases](https://gitlab.com/pipecpriam/danusha-multiminer/-/releases)  
 Verify the archive against `SHA256SUMS.txt` before extracting.
 
-## What's new in 1.3.15
+## What's new in 1.3.16
 
-- **Quantus (`v60b_ns`):** updated `sm_86`/`sm_89` SASS kernel — RTX 3090 (`1350/810 +90`, paired A–B–B–A): `452.29` → **`466.58 MH/s` (`+3.16%`)**.
-- **OC controller fix (`set_vf_lock` / `set_nvrm`):** wired `NvapiVfCurveLock` and `NvrmXbarController` in the orchestrator so `--vcore-target` (`--vcore-lock`), `--vf-lock-mv`, `--xbar-ratio` (`--fabric-ratio`), and `--fabric-min-mv` (`--fabric-min-voltage`) apply live to hardware.
-- **Pool telemetry & `/api/status`:** added poolside hashrate (from accepted shares & share target/diff), rolling/average pool latency (ping ms), 15 s periodic console summary, and `/api/status` route alias.
-- **Stratum block candidates:** reports `block_candidates` and `blocks_found` in console and `/api/status` whenever `network_diff` / `block_target` / `nbits` is provided.
-- **Per-GPU `--core-delay`:** defer core/voltage OC per GPU (`--core-delay 15` or `*,30,10s`) until CUDA/DAG initialization settles.
+- **Quantus (`v61d_ns_r64`):** refined `sbox_12x` scheduling for `sm_86`/`sm_89` (`REG:64`, `STACK:0`, `2bank_conf=0.04%`, `IMADW_bc=0`) — RTX 3090 (`1350/810 +90`, paired A–B–B–A, bit-exact `--gpu-selftest quantus` PASS): `466.63` → **`467.58 MH/s @ 155.97 W` (`2.998 MH/J`, `+0.20%` vs 1.3.15 / `+3.38%` vs 1.3.14)**.
+- Includes all `1.3.15` improvements: `set_vf_lock`/`set_nvrm` OC wiring, poolside hashrate + pool RTT + `/api/status`, Stratum block candidate reporting, and per-GPU `--core-delay`.
 
 ## Quick start
 

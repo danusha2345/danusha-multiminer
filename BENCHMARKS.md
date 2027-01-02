@@ -2,6 +2,14 @@
 
 All numbers below are our own verified hardware measurements with real-time NVML board power (`nvidia-smi`, excluding host CPU).
 
+## 1.3.16 · RTX 3090 Quantus `v61d_ns_r64` paired A–B–B–A
+
+Single RTX 3090 (GPU 0, NVML locked clocks `1350/810 MHz`, `PL 350 W`, core offset `+90 MHz`, bit-exact `--gpu-selftest quantus` PASS).
+
+| Workload | 1.3.15 → 1.3.16 | Watts | Eff (MH/J) | Delta |
+|---|---:|---:|---:|---:|
+| **Quantus CUDA `v61d_ns_r64` (`sm_86`/`sm_89`)** | **466.63 → 467.58 MH/s** | **155.97 W** | **2.998** | **+0.20%** (+3.38% vs 1.3.14) |
+
 ## 1.3.15 · RTX 3090 Quantus `v60b_ns` paired A–B–B–A
 
 Single RTX 3090 (GPU 0, NVML locked clocks `1350/810 MHz`, `PL 350 W`, core offset `+90 MHz`, bit-exact `--gpu-selftest quantus` PASS).
